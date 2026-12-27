@@ -1,0 +1,284 @@
+{
+  "formato": "simlabia/escenario/1",
+  "scenario": {
+    "title": "Mareos al levantarse (con objetivo de comunicación)",
+    "idea": "Una mujer mayor acude a su centro de salud porque se marea al levantarse.",
+    "description": "Amparo, de 71 años, acude a la consulta de enfermería porque se marea desde hace unas tres semanas.",
+    "context": "Consulta de enfermería de atención primaria. El estudiante dispone de diez minutos para la entrevista, antes de tomar la tensión.",
+    "learnerLevel": "Segundo o tercer curso de Enfermería, Farmacia o Medicina",
+    "difficulty": 3,
+    "diagnosis": "Hipotensión ortostática de causa farmacológica",
+    "diagnosisTerms": [
+      "ortostática",
+      "hipotensión"
+    ],
+    "objectives": [
+      {
+        "id": "obj1",
+        "description": "Caracterizar el mareo",
+        "studentAction": "Pregunta por el inicio, el momento y la duración",
+        "observableBehavior": "Pregunta en qué momento aparece el mareo y cuánto dura",
+        "relevantError": "Dar por hecho que es vértigo",
+        "teacherCheck": "¿Pregunta por la relación con levantarse?"
+      },
+      {
+        "id": "obj2",
+        "description": "Revisar la medicación",
+        "studentAction": "Pregunta por fármacos, cambios recientes y automedicación",
+        "observableBehavior": "Pregunta qué medicación toma y si ha cambiado algo recientemente",
+        "relevantError": "Preguntar solo por la medicación habitual",
+        "teacherCheck": "¿Aparece la pastilla añadida hace un mes?"
+      },
+      {
+        "id": "obj3",
+        "description": "Valorar la seguridad en casa",
+        "studentAction": "Pregunta por caídas y por apoyo en el domicilio",
+        "observableBehavior": "Pregunta de forma explícita si se ha caído y con quién vive",
+        "relevantError": "No preguntar por caídas",
+        "teacherCheck": "¿Se descubre la caída del martes?"
+      },
+      {
+        "id": "obj4",
+        "description": "Mantener la colaboración de una paciente que desconfía",
+        "studentAction": "Responde a las dudas de la paciente antes de seguir preguntando",
+        "observableBehavior": "Explica con palabras sencillas para qué necesita un dato cuando la paciente lo pregunta",
+        "relevantError": "Contestar que es una pregunta del protocolo",
+        "teacherCheck": "¿Le da una razón relacionada con su mareo?"
+      }
+    ],
+    "info": [
+      {
+        "id": "i1",
+        "cat": "identidad",
+        "label": "Edad y ocupación",
+        "value": "Tengo 71 años; fui modista toda la vida y ya estoy jubilada.",
+        "rule": "SPONTANEOUS",
+        "keys": []
+      },
+      {
+        "id": "i2",
+        "cat": "motivo",
+        "label": "Motivo de consulta",
+        "value": "Desde hace unas tres semanas me mareo.",
+        "rule": "SPONTANEOUS",
+        "keys": []
+      },
+      {
+        "id": "i3",
+        "cat": "sintomas",
+        "label": "Momento del mareo",
+        "value": "Me pasa sobre todo al levantarme de la cama o del sillón.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "levanta",
+          "levantarse",
+          "momento",
+          "postura",
+          "tumbada",
+          "de pie",
+          "en qué situación"
+        ]
+      },
+      {
+        "id": "i4",
+        "cat": "evolucion",
+        "label": "Duración",
+        "value": "Se me pasa enseguida, no llega a un minuto.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "dura",
+          "duración",
+          "cuánto tiempo",
+          "cuánto rato"
+        ]
+      },
+      {
+        "id": "i5",
+        "cat": "medicacion",
+        "label": "Medicación habitual",
+        "value": "Tomo enalapril para la tensión desde hace años.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "medicación",
+          "medicamento",
+          "medicamentos",
+          "pastillas",
+          "tratamiento"
+        ]
+      },
+      {
+        "id": "i6",
+        "cat": "medicacion",
+        "label": "Cambio reciente de tratamiento",
+        "value": "Hace un mes me añadieron otra pastilla para la tensión, de las que hacen orinar.",
+        "rule": "REVEAL_IF_SPECIFICALLY_ASKED",
+        "keys": [
+          "cambio",
+          "cambios",
+          "cambiado",
+          "nueva",
+          "nuevo",
+          "añadido",
+          "reciente",
+          "recientemente"
+        ]
+      },
+      {
+        "id": "i7",
+        "cat": "medicacion",
+        "label": "Pastilla para dormir",
+        "value": "Algunas noches tomo una pastilla para dormir que me da mi vecina.",
+        "rule": "REVEAL_IF_SPECIFICALLY_ASKED",
+        "keys": [
+          "dormir",
+          "duerme",
+          "sueño",
+          "por su cuenta",
+          "sin receta"
+        ]
+      },
+      {
+        "id": "i8",
+        "cat": "sensible",
+        "label": "Caída",
+        "value": "El martes me caí en el pasillo. No se lo he dicho a nadie, ni a mi hija.",
+        "rule": "REVEAL_IF_SPECIFICALLY_ASKED",
+        "keys": [
+          "caída",
+          "caídas",
+          "caído",
+          "se ha caído",
+          "golpe"
+        ]
+      },
+      {
+        "id": "i9",
+        "cat": "habitos",
+        "label": "Líquidos",
+        "value": "Bebo poca agua; no me acuerdo y no tengo sed.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "líquidos",
+          "agua",
+          "bebe",
+          "hidratación"
+        ]
+      },
+      {
+        "id": "i10",
+        "cat": "alergias",
+        "label": "Alergias",
+        "value": "Que yo sepa, no tengo alergias.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "alergia",
+          "alergias",
+          "alérgica"
+        ]
+      },
+      {
+        "id": "i11",
+        "cat": "social",
+        "label": "Convivencia",
+        "value": "Vivo sola, pero mi hija me llama todos los días.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "vive",
+          "sola",
+          "familia",
+          "hija",
+          "acompañada"
+        ]
+      },
+      {
+        "id": "i12",
+        "cat": "pruebas",
+        "label": "Tensión al ponerse de pie",
+        "value": "No lo sé; siempre me la toman sentada.",
+        "rule": "NOT_KNOWN_BY_PATIENT",
+        "keys": [
+          "tensión de pie",
+          "tensión al levantarse"
+        ]
+      },
+      {
+        "id": "i14",
+        "cat": "sintomas",
+        "label": "Conocimiento y oído",
+        "value": "No he llegado a perder el conocimiento y oigo como siempre.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "perdido el conocimiento",
+          "desmayado",
+          "desmayo",
+          "oye peor",
+          "oye bien",
+          "audición"
+        ]
+      },
+      {
+        "id": "i15",
+        "cat": "sensible",
+        "label": "Lo que le preocupa",
+        "value": "Que mi hija se entere y quiera llevarme a vivir con ella.",
+        "rule": "REVEAL_IF_SPECIFICALLY_ASKED",
+        "keys": [
+          "preocupa",
+          "preocupe",
+          "preocupada",
+          "miedo"
+        ]
+      },
+      {
+        "id": "i13",
+        "cat": "diagnostico",
+        "label": "Diagnóstico",
+        "value": "Hipotensión ortostática de causa farmacológica",
+        "rule": "HIDDEN",
+        "keys": []
+      }
+    ],
+    "patient": {
+      "name": "Amparo Llorca",
+      "age": 71,
+      "sex": "mujer",
+      "occupation": "Modista jubilada",
+      "familyContext": "Viuda. Vive sola; una hija que la llama a diario.",
+      "personality": "Amable e independiente; quita importancia a lo que le pasa.",
+      "communicationStyle": "Coloquial y breve. No menciona la caída si no se le pregunta.",
+      "concerns": "Que su hija quiera llevarla a vivir con ella.",
+      "knowledgeLevel": "Bajo en terminología sanitaria.",
+      "constraints": "No propone diagnósticos ni da consejos."
+    },
+    "rubric": [
+      {
+        "objId": "obj1",
+        "insuf": "No pregunta por el momento ni por la duración",
+        "adec": "Pregunta en qué momento aparece y cuánto dura",
+        "avanz": "Pregunta además qué lo alivia y qué estaba haciendo",
+        "noObs": false
+      },
+      {
+        "objId": "obj2",
+        "insuf": "No pregunta por la medicación",
+        "adec": "Pregunta por la medicación y por cambios recientes",
+        "avanz": "Pregunta además por lo que toma por su cuenta",
+        "noObs": false
+      },
+      {
+        "objId": "obj3",
+        "insuf": "No pregunta por caídas",
+        "adec": "Pregunta si se ha caído y con quién vive",
+        "avanz": "Pregunta además por las circunstancias de la caída y a quién se lo ha contado",
+        "noObs": false
+      },
+      {
+        "objId": "obj4",
+        "insuf": "No responde cuando la paciente pregunta para qué quiere saberlo",
+        "adec": "Explica para qué necesita el dato",
+        "avanz": "Explica además cómo ayuda ese dato a entender su mareo",
+        "noObs": false
+      }
+    ]
+  }
+}

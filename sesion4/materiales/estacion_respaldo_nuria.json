@@ -1,0 +1,349 @@
+{
+  "formato": "simlabia/escenario/1",
+  "scenario": {
+    "title": "Dolor de cabeza casi a diario",
+    "idea": "Una mujer de 39 años consulta porque le duele la cabeza casi todos los días.",
+    "description": "Nuria, de 39 años, acude a consulta porque le duele la cabeza desde hace unos meses.",
+    "context": "Consulta de atención primaria. Primera visita por este motivo.",
+    "learnerLevel": "Segundo o tercer curso de Enfermería, Farmacia o Medicina",
+    "difficulty": 3,
+    "diagnosis": "Cefalea por uso excesivo de medicación",
+    "diagnosisTerms": [
+      "uso excesivo",
+      "abuso de analgésicos",
+      "efecto rebote"
+    ],
+    "objectives": [
+      {
+        "id": "obj1",
+        "description": "Caracterizar el dolor de cabeza",
+        "studentAction": "Pregunta por la frecuencia, el tipo de dolor y la evolución",
+        "observableBehavior": "Pregunta cuántos días al mes le duele la cabeza",
+        "relevantError": "Quedarse con «casi todos los días»",
+        "teacherCheck": "¿Obtiene un número aproximado de días?"
+      },
+      {
+        "id": "obj2",
+        "description": "Descubrir la frecuencia con que toma analgésicos",
+        "studentAction": "Pregunta qué toma y cuántos días",
+        "observableBehavior": "Pregunta cuántos días a la semana o al mes toma los analgésicos",
+        "relevantError": "Preguntar qué toma, pero no cuánto",
+        "teacherCheck": "¿Aparece que los toma más de veinte días al mes?"
+      },
+      {
+        "id": "obj3",
+        "description": "Buscar signos de alarma",
+        "studentAction": "Pregunta por inicio brusco, fiebre, visión y fuerza",
+        "observableBehavior": "Pregunta por al menos un signo de alarma",
+        "relevantError": "Tranquilizar sin haber preguntado",
+        "teacherCheck": "¿Pregunta antes de tranquilizar?"
+      },
+      {
+        "id": "obj4",
+        "description": "Atender la preocupación de la paciente",
+        "studentAction": "Pregunta qué le preocupa y responde a ello",
+        "observableBehavior": "Responde a la preocupación de la paciente antes de cambiar de tema",
+        "relevantError": "Decir «seguro que no es nada»",
+        "teacherCheck": "¿Reconoce el miedo sin prometer lo que no sabe?"
+      }
+    ],
+    "info": [
+      {
+        "id": "i1",
+        "cat": "identidad",
+        "label": "Edad y ocupación",
+        "value": "Tengo 39 años y trabajo de administrativa, todo el día con el ordenador.",
+        "rule": "SPONTANEOUS",
+        "keys": []
+      },
+      {
+        "id": "i2",
+        "cat": "motivo",
+        "label": "Motivo de consulta",
+        "value": "Llevo unos meses con dolor de cabeza casi todos los días.",
+        "rule": "SPONTANEOUS",
+        "keys": []
+      },
+      {
+        "id": "i3",
+        "cat": "evolucion",
+        "label": "Inicio",
+        "value": "Desde hace cuatro meses, más o menos. Antes tenía migrañas sueltas, desde joven.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "desde cuándo",
+          "cuánto tiempo",
+          "empezó",
+          "inicio",
+          "antes"
+        ]
+      },
+      {
+        "id": "i4",
+        "cat": "sintomas",
+        "label": "Cómo es el dolor",
+        "value": "Es como una cinta que me aprieta. Al levantarme ya lo tengo.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "cómo es",
+          "describa",
+          "con sus palabras",
+          "qué siente",
+          "dónde"
+        ]
+      },
+      {
+        "id": "i5",
+        "cat": "sintomas",
+        "label": "Días al mes con dolor",
+        "value": "Si lo cuento, unos veinticinco días al mes.",
+        "rule": "REVEAL_IF_SPECIFICALLY_ASKED",
+        "keys": [
+          "cuántos días",
+          "días al mes",
+          "días a la semana",
+          "frecuencia"
+        ]
+      },
+      {
+        "id": "i6",
+        "cat": "sintomas",
+        "label": "Signos de alarma",
+        "value": "No he tenido fiebre, ni pérdida de visión ni de fuerza. Tampoco empezó de golpe.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "fiebre",
+          "visión",
+          "vista",
+          "fuerza",
+          "de golpe",
+          "brusco",
+          "repente",
+          "hormigueo"
+        ]
+      },
+      {
+        "id": "i7",
+        "cat": "medicacion",
+        "label": "Lo que toma",
+        "value": "Ibuprofeno. Y si no se me pasa, una pastilla que me dieron para la migraña.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "qué toma",
+          "medicación",
+          "medicamento",
+          "pastillas",
+          "tratamiento"
+        ]
+      },
+      {
+        "id": "i8",
+        "cat": "medicacion",
+        "label": "Con qué frecuencia lo toma",
+        "value": "El ibuprofeno, casi a diario: más de veinte días al mes. La de la migraña, dos o tres días por semana.",
+        "rule": "REVEAL_IF_SPECIFICALLY_ASKED",
+        "keys": [
+          "cuántos días toma",
+          "cada cuánto toma",
+          "cuántas veces toma",
+          "cuántas pastillas",
+          "a diario",
+          "frecuencia"
+        ]
+      },
+      {
+        "id": "i9",
+        "cat": "evolucion",
+        "label": "Efecto de las pastillas",
+        "value": "Al principio se me quitaba. Ahora se me alivia un rato y vuelve.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "efecto",
+          "alivia",
+          "mejora",
+          "se le quita",
+          "funciona"
+        ]
+      },
+      {
+        "id": "i10",
+        "cat": "habitos",
+        "label": "Sueño",
+        "value": "Duermo regular. Me despierto pronto.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "duerme",
+          "sueño",
+          "descansa"
+        ]
+      },
+      {
+        "id": "i11",
+        "cat": "habitos",
+        "label": "Café",
+        "value": "Cuatro o cinco cafés al día.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "café",
+          "cafés",
+          "cafeína"
+        ]
+      },
+      {
+        "id": "i12",
+        "cat": "alergias",
+        "label": "Alergias",
+        "value": "No, que yo sepa.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "alergia",
+          "alergias",
+          "alérgica"
+        ]
+      },
+      {
+        "id": "i13",
+        "cat": "sensible",
+        "label": "Lo que le preocupa",
+        "value": "Que sea algo malo. A una prima mía le encontraron un tumor.",
+        "rule": "REVEAL_IF_SPECIFICALLY_ASKED",
+        "keys": [
+          "preocupa",
+          "preocupe",
+          "preocupada",
+          "miedo"
+        ]
+      },
+      {
+        "id": "i14",
+        "cat": "pruebas",
+        "label": "Pruebas",
+        "value": "Nunca me han hecho ninguna prueba de la cabeza, que yo recuerde.",
+        "rule": "NOT_KNOWN_BY_PATIENT",
+        "keys": [
+          "resonancia",
+          "escáner",
+          "prueba",
+          "pruebas"
+        ]
+      },
+      {
+        "id": "i15",
+        "cat": "diagnostico",
+        "label": "Diagnóstico",
+        "value": "Cefalea por uso excesivo de medicación",
+        "rule": "HIDDEN",
+        "keys": []
+      }
+    ],
+    "patient": {
+      "name": "Nuria Baeza",
+      "age": 39,
+      "sex": "mujer",
+      "occupation": "Administrativa",
+      "familyContext": "Vive con su pareja y un hijo de siete años.",
+      "personality": "Amable, cansada y algo impaciente.",
+      "communicationStyle": "Coloquial. No dice cuántas pastillas toma si no se le pregunta.",
+      "concerns": "Que sea un tumor, como el de su prima.",
+      "knowledgeLevel": "Medio.",
+      "constraints": "No propone diagnósticos ni da consejos."
+    },
+    "rubric": [
+      {
+        "objId": "obj1",
+        "insuf": "No pregunta por la frecuencia",
+        "adec": "Pregunta cuántos días al mes le duele",
+        "avanz": "Pregunta además cómo ha cambiado el dolor desde que era una migraña ocasional",
+        "noObs": false
+      },
+      {
+        "objId": "obj2",
+        "insuf": "No pregunta por lo que toma",
+        "adec": "Pregunta qué toma y cuántos días",
+        "avanz": "Pregunta además qué ocurre cuando no lo toma",
+        "noObs": false
+      },
+      {
+        "objId": "obj3",
+        "insuf": "No pregunta por signos de alarma",
+        "adec": "Pregunta al menos por uno",
+        "avanz": "Pregunta por inicio brusco, fiebre, visión y fuerza",
+        "noObs": false
+      },
+      {
+        "objId": "obj4",
+        "insuf": "Cambia de tema o tranquiliza sin base",
+        "adec": "Reconoce la preocupación y responde a ella",
+        "avanz": "Explica además qué se va a hacer para aclararlo",
+        "noObs": false
+      }
+    ],
+    "id": "esc-nuria-s4",
+    "station": {
+      "instr": "Nuria Baeza, de 39 años, acude a consulta porque le duele la cabeza. Tienes ocho minutos para hacer la entrevista. No tienes que explorarla ni decirle qué le pasa. Termina explicándole qué ocurrirá después.",
+      "min": 8,
+      "items": [
+        {
+          "id": "it1",
+          "text": "Se presenta y dice qué va a hacer",
+          "cat": "comunicacion",
+          "weight": 1
+        },
+        {
+          "id": "it2",
+          "text": "Pregunta cuántos días al mes le duele la cabeza",
+          "cat": "anamnesis",
+          "weight": 2
+        },
+        {
+          "id": "it3",
+          "text": "Pide a la paciente que describa el dolor con sus palabras",
+          "cat": "anamnesis",
+          "weight": 1
+        },
+        {
+          "id": "it4",
+          "text": "Pregunta por algún signo de alarma (inicio brusco, fiebre, pérdida de visión o de fuerza)",
+          "cat": "seguridad",
+          "weight": 3
+        },
+        {
+          "id": "it5",
+          "text": "Pregunta qué toma para el dolor",
+          "cat": "anamnesis",
+          "weight": 2
+        },
+        {
+          "id": "it6",
+          "text": "Pregunta cuántos días a la semana o al mes toma los analgésicos",
+          "cat": "anamnesis",
+          "weight": 3
+        },
+        {
+          "id": "it7",
+          "text": "Pregunta por alergias a medicamentos",
+          "cat": "seguridad",
+          "weight": 2
+        },
+        {
+          "id": "it8",
+          "text": "Pregunta qué le preocupa",
+          "cat": "comunicacion",
+          "weight": 2
+        },
+        {
+          "id": "it9",
+          "text": "Responde a la preocupación de la paciente antes de cambiar de tema",
+          "cat": "comunicacion",
+          "weight": 2
+        },
+        {
+          "id": "it10",
+          "text": "Explica cuál será el paso siguiente",
+          "cat": "plan",
+          "weight": 2
+        }
+      ]
+    }
+  }
+}

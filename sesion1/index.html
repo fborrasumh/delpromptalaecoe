@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sesión 1 · Del chat al primer paciente — Simulación clínica con IA</title>
+<meta name="description" content="Sesión 1 del curso de simulación clínica con IA: cómo funciona un modelo de lenguaje, tu clave y tu primera entrevista a un paciente virtual">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f7f5; --surface: #fff; --border: #e4e3df; --text: #1a1916; --muted: #6f6d67;
+  --accent: #1a4fd8; --int: #1a4fd8; --ext: #c2186b; --sub: #126649; --enc: #6429a8;
+  --dark: #13213a; --warn: #b45309; --ok: #126649; --bad: #b42318;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: 'Inter', system-ui, sans-serif; background: #0d1626; color: var(--text); line-height: 1.45; overflow: hidden; }
+a { color: var(--accent); }
+h1, h2, h3, .big { font-family: 'Sora', 'Inter', system-ui, sans-serif; letter-spacing: -.02em; }
+
+/* ── escenario 16:9 ── */
+#stage { position: fixed; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center center; }
+.slide { position: absolute; inset: 0; background: var(--bg); padding: 56px 72px 64px; display: none; flex-direction: column; overflow: hidden; border-radius: 6px; }
+.slide.on { display: flex; }
+.slide h2 { font-size: 40px; font-weight: 800; line-height: 1.1; margin-bottom: 10px; }
+.slide .lead { font-size: 21px; color: var(--muted); max-width: 980px; margin-bottom: 22px; }
+.kicker { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--c, var(--accent)); margin-bottom: 10px; }
+.slide p, .slide li { font-size: 20px; }
+.slide ul { padding-left: 1.1em; }
+.slide li { margin: 6px 0; }
+.body { flex: 1; min-height: 0; display: flex; gap: 40px; align-items: center; }
+.col { flex: 1; min-width: 0; }
+.col.narrow { flex: .8; }
+.fig { flex: 1.1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.fig img { max-width: 100%; max-height: 430px; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 6px 24px rgba(0,0,0,.08); background: #fff; }
+.fig figcaption, .src { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.src { position: absolute; left: 72px; bottom: 22px; right: 220px; }
+.foot { position: absolute; right: 28px; bottom: 20px; font-size: 13px; color: var(--muted); }
+.dark { background: radial-gradient(1200px 600px at 85% 15%, #2a3f6b 0, var(--dark) 60%); color: #fff; }
+.dark .lead { color: #c9d3e6; }
+.dark .foot, .dark .src { color: #93a1bd; }
+.sep { justify-content: center; }
+.sep .num { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-size: 120px; font-weight: 800; line-height: 1; color: var(--c, #6ea0ff); opacity: .9; }
+.sep h2 { font-size: 58px; margin: 6px 0 14px; }
+.sep .lead { font-size: 24px; max-width: 900px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
+.card h3 { font-size: 21px; margin-bottom: 6px; }
+.card p { font-size: 17px; color: #45433e; }
+.cards { display: grid; gap: 16px; width: 100%; }
+.c2 { grid-template-columns: repeat(2, 1fr); } .c3 { grid-template-columns: repeat(3, 1fr); } .c4 { grid-template-columns: repeat(4, 1fr); }
+.tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: #eef2fd; color: var(--accent); }
+.pill { display: inline-block; font-size: 15px; font-weight: 600; padding: 4px 12px; border-radius: 99px; background: rgba(255,255,255,.12); color: #fff; margin: 4px 6px 0 0; }
+.note-box { border-left: 4px solid var(--c, var(--accent)); background: #fff; padding: 12px 16px; border-radius: 0 10px 10px 0; font-size: 18px; margin-top: 14px; }
+.warn { --c: var(--warn); }
+.ok { --c: var(--ok); }
+.n-big { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: var(--c, var(--accent)); }
+.step-n { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c, var(--accent)); color: #fff; font-family: 'Sora', 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 17px; margin-bottom: 8px; }
+code, .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: .9em; }
+.logos { display: flex; gap: 36px; align-items: center; margin-top: auto; }
+.logos img { height: 52px; width: auto; }
+.logos img.cat { height: 40px; }
+
+/* maquetas de pantalla */
+.mock { width: 100%; background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,.08); font-size: 15px; }
+.mock .bar { background: #f0efec; padding: 8px 12px; font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.mock .bar::before { content: ''; width: 36px; height: 10px; background: radial-gradient(circle, #e0605a 4px, transparent 5px) 0 0/12px 10px repeat-x; }
+.mock .in { padding: 16px 18px; }
+.mock .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0efec; }
+.mock .btn { background: #111; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.toggle { width: 38px; height: 22px; border-radius: 99px; background: #cfcdc8; position: relative; }
+.toggle::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.hl { outline: 3px solid var(--warn); outline-offset: 3px; border-radius: 6px; }
+
+/* barras */
+.bars { width: 100%; }
+.brow { display: grid; grid-template-columns: 190px 1fr 70px; gap: 12px; align-items: center; margin: 7px 0; font-size: 16px; }
+.btrack { height: 22px; background: #ecebe7; border-radius: 6px; overflow: hidden; }
+.bfill { height: 100%; background: var(--c, var(--accent)); border-radius: 6px; transition: width .5s; }
+.bval { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* calculadora */
+.calc select { font: inherit; font-size: 17px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; width: 100%; }
+.calc label { font-size: 14px; font-weight: 600; color: var(--muted); display: block; margin: 0 0 4px; }
+.res { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-size: 54px; font-weight: 800; color: var(--sub); line-height: 1; }
+
+/* predicción */
+.pred { font-size: 24px; margin-bottom: 14px; }
+.pred .blank { display: inline-block; min-width: 130px; border-bottom: 3px solid var(--accent); color: var(--accent); font-weight: 700; text-align: center; }
+.chip { display: inline-block; border: 1px solid var(--border); background: #fff; border-radius: 99px; padding: 6px 14px; font-size: 16px; cursor: pointer; margin: 4px 6px 4px 0; }
+.chip:hover { border-color: var(--accent); }
+
+/* flujo */
+.flow { display: flex; align-items: center; gap: 10px; width: 100%; }
+.flow .card { flex: 1; text-align: center; }
+.flow .arr { font-size: 30px; color: var(--muted); flex: 0 0 auto; }
+.flow .ico { font-size: 40px; display: block; margin-bottom: 6px; }
+
+table.t { border-collapse: collapse; width: 100%; font-size: 17px; background: #fff; border-radius: 10px; overflow: hidden; }
+table.t th, table.t td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+table.t th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: #faf9f7; }
+table.t td.n { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* notas y controles */
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: #fffbea; border-top: 1px solid #e8dca0; padding: 14px 22px 18px; font-size: 16px; display: none; z-index: 5; }
+#notes b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--warn); margin-bottom: 4px; }
+body.notas #notes { display: block; }
+#ui { position: fixed; right: 14px; top: 12px; display: flex; gap: 6px; z-index: 6; }
+#ui button, #ui a { font: 600 13px 'Inter', sans-serif; background: rgba(19,33,58,.72); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; padding: 6px 10px; cursor: pointer; text-decoration: none; }
+#ui button:hover, #ui a:hover { background: rgba(19,33,58,.9); }
+#prog { position: fixed; left: 0; top: 0; height: 4px; background: #6ea0ff; z-index: 6; transition: width .25s; }
+#nav { position: fixed; left: 14px; top: 12px; z-index: 6; color: #fff; background: rgba(19,33,58,.72); border-radius: 10px; padding: 3px; font: 600 13px 'Inter', sans-serif; display: flex; gap: 6px; align-items: center; }
+#nav button { font: 600 18px 'Inter', sans-serif; width: 34px; height: 30px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; cursor: pointer; }
+
+/* modo lectura: pantallas estrechas */
+body.lectura { overflow: auto; background: var(--bg); }
+body.lectura #stage { position: static; width: auto; height: auto; transform: none !important; }
+body.lectura .slide { position: relative; display: flex; inset: auto; padding: 34px 20px 46px; border-radius: 0; border-bottom: 8px solid #e8e7e3; overflow: visible; }
+body.lectura .slide h2 { font-size: 27px !important; margin-top: 0 !important; overflow-wrap: anywhere; } body.lectura .sep h2 { font-size: 32px !important; } body.lectura .sep .num { font-size: 64px !important; }
+body.lectura .slide .lead, body.lectura .sep .lead { font-size: 17px !important; }
+body.lectura .slide p, body.lectura .slide li { font-size: 16px; }
+body.lectura .body { flex-direction: column; align-items: stretch; gap: 20px; }
+body.lectura .cards { grid-template-columns: 1fr; }
+body.lectura .flow { flex-direction: column; } body.lectura .flow .arr { transform: rotate(90deg); }
+body.lectura .src, body.lectura .foot { position: static; margin-top: 12px; }
+body.lectura .brow { grid-template-columns: 110px 1fr 56px; font-size: 14px; }
+body.lectura .logos { flex-wrap: wrap; margin-top: 24px; }
+body.lectura table.t { font-size: 13px; } body.lectura table.t th, body.lectura table.t td { padding: 7px 6px; }
+body.lectura #ui, body.lectura #nav, body.lectura #prog { display: none; }
+body.lectura #notes { display: none; }
+body.lectura .nota-lectura { display: block; }
+.nota-lectura { display: none; font-size: 15px; background: #fffbea; border-left: 4px solid var(--warn); padding: 10px 12px; margin-top: 16px; color: #3d3a33; }
+.slide aside.notes { display: none; }
+
+@media print {
+  body { overflow: visible; background: #fff; }
+  #ui, #nav, #prog, #notes { display: none !important; }
+  #stage { position: static; transform: none !important; width: 1280px; height: auto; }
+  .slide { position: relative; display: flex !important; width: 1280px; height: 720px; page-break-after: always; border-radius: 0; }
+  @page { size: 1280px 720px; margin: 0; }
+}
+
+/* añadidos */
+.logobox { background: #fff; border-radius: 10px; padding: 8px 14px; display: inline-flex; }
+.logobox img { height: 56px; width: auto; }
+.shot { width: 100%; border-radius: 8px; margin: 8px 0; border: 1px solid var(--border); }
+pre.code { background: #13213a; color: #dbe3f2; border-radius: 12px; padding: 16px 18px; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15px; line-height: 1.5; white-space: pre-wrap; width: 100%; }
+pre.code .v { color: #fbbf24; }
+body.lectura pre.code { font-size: 13px; }
+body.lectura .logobox img { height: 44px; }
+.cards.preds { gap: 12px; }
+.preds .card { padding: 13px 16px; }
+.preds .q { font-size: 15.5px; color: #45433e; font-style: italic; line-height: 1.35; }
+.preds .q b { font-style: normal; color: var(--text); }
+.preds .a { font-size: 15.5px; margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border); color: var(--sub); font-weight: 600; line-height: 1.35; }
+.preds .a span { color: var(--muted); font-weight: 500; }
+.news { display: grid; gap: 14px; width: 100%; }
+.news figure { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.news img { max-width: 100%; max-height: 190px; object-fit: contain; border-radius: 6px; }
+.news figcaption { font-size: 14.5px; color: var(--text); margin-top: 8px; line-height: 1.3; text-align: center; }
+.news figcaption b { color: var(--c, var(--accent)); }
+.mapa { display: grid; grid-template-columns: 1fr .85fr 1.35fr .9fr; gap: 14px; width: 100%; align-items: start; }
+.mapa .acto { background: #fff; border: 1px solid var(--border); border-top: 5px solid var(--c); border-radius: 12px; padding: 12px 12px 10px; }
+.mapa h3 { font-size: 15px; color: var(--c); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+.mapa a { display: flex; gap: 8px; align-items: baseline; font-size: 14.5px; line-height: 1.25; color: var(--text); text-decoration: none; padding: 3px 4px; border-radius: 6px; }
+.mapa a:hover { background: #f1f0ec; }
+.mapa a span { flex: none; min-width: 22px; height: 20px; border-radius: 10px; background: var(--c); color: #fff; font-size: 11.5px; font-weight: 700; display: inline-grid; place-items: center; }
+.mapa a.nuevo::after { content: 'nuevo'; font-size: 10px; font-weight: 700; color: var(--c); border: 1px solid var(--c); border-radius: 99px; padding: 0 5px; margin-left: 4px; }
+.tl { list-style: none; padding: 0 !important; border-left: 3px solid var(--border); margin-left: 8px; }
+.tl li { position: relative; padding-left: 18px; margin: 0 0 9px !important; font-size: 16.5px !important; line-height: 1.3; }
+.tl li::before { content: ''; position: absolute; left: -9px; top: 5px; width: 13px; height: 13px; border-radius: 50%; background: var(--c, var(--accent)); border: 2px solid #fff; }
+.tl li b { color: var(--c, var(--accent)); }
+.tl li.hoy::before { background: var(--warn); }
+.pdf { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; font-family: Georgia, serif; font-size: 15px; line-height: 1.5; color: #333; box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+.pdf .oculto { color: #fff; background: #fff; transition: all .4s; }
+.pdf:hover .oculto, .pdf.ver .oculto { color: var(--bad); background: #fde8e8; }
+body.lectura .mapa { grid-template-columns: 1fr; }
+body.lectura .news { grid-template-columns: 1fr !important; }
+.precios td { vertical-align: top; font-size: 16.5px; }
+.precios td span { font-size: 13.5px; color: var(--muted); }
+.precios td i { display: block; font-style: normal; font-weight: 700; font-family: 'Sora', 'Inter', system-ui, sans-serif; color: var(--warn); margin-top: 2px; }
+.mapa.v2 { grid-template-columns: .95fr .8fr 2fr .95fr; }
+.mapa .acto.dos { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; align-content: start; }
+.mapa .acto.dos h3 { grid-column: 1 / -1; }
+body.lectura .mapa .acto.dos { grid-template-columns: 1fr; }
+/* ── transiciones entre diapositivas ── */
+.slide { display: flex; opacity: 0; visibility: hidden; transform: translateX(46px) scale(.985); pointer-events: none;
+  transition: opacity .45s ease, transform .65s cubic-bezier(.2,.75,.2,1), visibility 0s linear .65s; }
+.slide.on { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: 0s; }
+#stage.atras .slide:not(.on) { transform: translateX(-46px) scale(.985); }
+@keyframes subir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+.slide.on .cards > *, .slide.on .flow > *, .slide.on .news > *, .slide.on .mapa > * { animation: subir .6s cubic-bezier(.2,.75,.2,1) both; }
+.slide.on .cards > *:nth-child(2), .slide.on .flow > *:nth-child(2), .slide.on .news > *:nth-child(2), .slide.on .mapa > *:nth-child(2) { animation-delay: .07s; }
+.slide.on .cards > *:nth-child(3), .slide.on .flow > *:nth-child(3), .slide.on .news > *:nth-child(3), .slide.on .mapa > *:nth-child(3) { animation-delay: .14s; }
+.slide.on .cards > *:nth-child(4), .slide.on .flow > *:nth-child(4), .slide.on .news > *:nth-child(4), .slide.on .mapa > *:nth-child(4) { animation-delay: .21s; }
+.slide.on .cards > *:nth-child(5), .slide.on .flow > *:nth-child(5), .slide.on .mapa > *:nth-child(5) { animation-delay: .28s; }
+.slide.on .cards > *:nth-child(6), .slide.on .flow > *:nth-child(6) { animation-delay: .35s; }
+.slide.on .flow > *:nth-child(7) { animation-delay: .42s; }
+.slide.on > .note-box, .slide.on .body .note-box { animation: subir .6s .3s cubic-bezier(.2,.75,.2,1) both; }
+
+/* ── acto 4: la explosión de inteligencia ── */
+.fx { background: #05060f; color: #e8ecff; }
+.fx::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(900px 520px at 85% -10%, rgba(124,58,237,.34), transparent 60%), radial-gradient(760px 520px at -10% 115%, rgba(6,182,212,.24), transparent 60%); }
+.fx > :not(.src):not(.foot):not(canvas):not(aside) { position: relative; z-index: 1; }
+.fx .src, .fx .foot { z-index: 1; color: #8b93b8; }
+.fx canvas.bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.fx h2 { color: #fff; }
+.fx .lead { color: #aab3d6; }
+.fx p, .fx li { color: #d5dbf5; }
+.fx .card { background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.11); color: #e8ecff; backdrop-filter: blur(6px); }
+.fx .card h3 { color: #fff; }
+.fx .card p { color: #c3cbee; }
+.fx .note-box { background: rgba(255,255,255,.06); color: #e8ecff; border-left-color: var(--c, #5eead4); }
+.fx .glowc { border-top: 3px solid var(--c); box-shadow: 0 0 0 1px rgba(255,255,255,.03), 0 18px 50px -22px var(--c); }
+.grad { background: linear-gradient(90deg, #5eead4, #a78bfa 50%, #f472b6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fx-sep { justify-content: center; }
+.fx-num { font-size: 150px !important; background: linear-gradient(180deg, #a78bfa, rgba(167,139,250,0)); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+.fx-title { font-size: 76px !important; letter-spacing: -.03em; line-height: 1.02 !important; }
+.slide.on .fx-title { animation: titulo 1.4s cubic-bezier(.2,.75,.2,1) both; }
+.slide.on.fx-sep .lead { animation: subir 1s .6s both; }
+@keyframes titulo { from { opacity: 0; letter-spacing: .12em; filter: blur(12px); } to { opacity: 1; letter-spacing: -.03em; filter: none; } }
+.mega { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 52px; line-height: 1; color: var(--c, #5eead4); text-shadow: 0 0 28px color-mix(in srgb, var(--c, #5eead4) 45%, transparent); margin-bottom: 8px; }
+.fx .card h3 + p, .fx .mega + p { margin-top: 4px; }
+.meter { position: relative; height: 10px; border-radius: 99px; background: rgba(255,255,255,.1); margin: 16px 0 22px; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #5eead4, #a78bfa); box-shadow: 0 0 18px #5eead4; }
+.slide.on .meter i { animation: llenar 1.6s .3s cubic-bezier(.2,.75,.2,1) both; }
+@keyframes llenar { from { width: 0; } }
+.meter b { position: absolute; top: 14px; transform: translateX(-50%); font-size: 11.5px; font-weight: 600; color: #8b93b8; white-space: nowrap; }
+.meter b::before { content: ''; position: absolute; left: 50%; top: -18px; width: 2px; height: 14px; background: rgba(255,255,255,.35); }
+/* bucle */
+.loopbox { flex: 1.05; display: flex; justify-content: center; }
+.loop { width: 100%; max-width: 470px; overflow: visible; }
+.loop .node { fill: #0b1030; stroke: rgba(255,255,255,.25); stroke-width: 1.5; }
+.loop .ico { font-size: 28px; text-anchor: middle; }
+.loop .lbl { fill: #c3cbee; font: 600 15px Inter, sans-serif; text-anchor: middle; }
+.loop .comet { fill: #fff; }
+.loop .ctr { fill: #fff; font: 800 46px Sora, sans-serif; text-anchor: middle; }
+.loop .ctr2 { fill: #8b93b8; font: 500 14px Inter, sans-serif; text-anchor: middle; letter-spacing: .08em; text-transform: uppercase; }
+.loop .ring { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.slide.on .loop .ring { animation: trazar 1.8s cubic-bezier(.6,0,.2,1) both; }
+@keyframes trazar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.quote { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-size: 27px; font-weight: 700; line-height: 1.25; color: #fff; }
+.quote span { display: block; font: 500 15px Inter, sans-serif; color: #8b93b8; margin-top: 10px; letter-spacing: .06em; text-transform: uppercase; }
+/* horizonte */
+.hzwrap { flex: 1.45; min-width: 0; }
+.hzwrap svg, .fcwrap svg { width: 100%; height: auto; overflow: visible; }
+.hzside label { font-size: 17px; color: #d5dbf5; display: block; }
+.hzside label b { font-family: Sora, sans-serif; font-size: 24px; color: #f472b6; }
+.hzside input[type=range] { width: 100%; margin: 14px 0 10px; accent-color: #f472b6; }
+.hzbtn { display: flex; flex-wrap: wrap; gap: 6px; }
+.hzbtn button { font: 600 12.5px Inter, sans-serif; color: #c3cbee; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 99px; padding: 5px 10px; cursor: pointer; }
+.hzbtn button.on { background: #f472b6; color: #05060f; border-color: #f472b6; }
+.hzout { margin-top: 16px; display: grid; gap: 8px; }
+.hzout div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 12px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); font-size: 15px; color: #c3cbee; }
+.hzout div b { font-family: Sora, sans-serif; font-size: 19px; color: #fff; white-space: nowrap; }
+svg .ax { stroke: rgba(255,255,255,.12); stroke-width: 1; }
+svg .axt { fill: #8b93b8; font: 500 15px Inter, sans-serif; }
+svg .thr { stroke: rgba(251,191,36,.45); stroke-dasharray: 4 5; }
+svg .thrt { fill: #fbbf24; font: 600 15px Inter, sans-serif; }
+svg .meas { fill: none; stroke: #5eead4; stroke-width: 3; filter: drop-shadow(0 0 6px #5eead4); stroke-dasharray: 1; }
+svg .proj { fill: none; stroke: #f472b6; stroke-width: 3; stroke-dasharray: 8 7; filter: drop-shadow(0 0 7px #f472b6); }
+svg .pt { fill: #05060f; stroke: #5eead4; stroke-width: 2.5; }
+svg .ptl { fill: #e8ecff; font: 600 15px Inter, sans-serif; }
+svg .star { fill: #fbbf24; filter: drop-shadow(0 0 6px #fbbf24); }
+svg .hoyl { stroke: rgba(255,255,255,.5); stroke-dasharray: 2 4; }
+svg .hoyt { fill: #fff; font: 700 15px Inter, sans-serif; }
+.slide.on svg .meas { animation: trazar 1.8s .2s cubic-bezier(.6,0,.2,1) both; }
+.slide.on svg .pt, .slide.on svg .ptl { animation: aparecer .5s both; animation-delay: calc(.25s + var(--k, 0) * .22s); }
+.slide.on svg .proj { animation: aparecer 1s 1.9s both; }
+.slide.on svg .thr, .slide.on svg .thrt { animation: aparecer .8s 1.5s both; }
+svg .pulse { fill: #f472b6; transform-box: fill-box; transform-origin: center; animation: latir 1.6s infinite; }
+@keyframes latir { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
+/* previsiones */
+.fcwrap { flex: 1.3; min-width: 0; }
+svg .fcl { fill: none; stroke: #f472b6; stroke-width: 3.5; filter: drop-shadow(0 0 8px #f472b6); stroke-dasharray: 1; }
+svg .diag { stroke: rgba(255,255,255,.4); stroke-dasharray: 5 6; }
+svg .fcp { fill: #05060f; stroke: #f472b6; stroke-width: 3; }
+svg .fct { fill: #fff; font: 800 18px Sora, sans-serif; }
+svg .fcs { fill: #aab3d6; font: 500 14px Inter, sans-serif; }
+.slide.on svg .fcl { animation: trazar 2.2s .3s cubic-bezier(.6,0,.2,1) both; }
+.slide.on svg .fcp, .slide.on svg .fct, .slide.on svg .fcs { animation: aparecer .5s both; animation-delay: calc(.4s + var(--k, 0) * .5s); }
+/* combustible y dinero */
+.spark { width: 100%; height: 60px; margin-top: 10px; }
+.spark path { fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; filter: drop-shadow(0 0 6px var(--c)); }
+.slide.on .spark path { animation: trazar 1.6s .4s cubic-bezier(.6,0,.2,1) both; }
+.capex { display: grid; gap: 14px; margin-top: 14px; }
+.cx { display: grid; grid-template-columns: 56px 1fr 70px; align-items: center; gap: 12px; }
+.cx span { font: 700 18px Sora, sans-serif; color: #aab3d6; }
+.cx b { font: 800 30px Sora, sans-serif; color: #fff; text-align: right; }
+.cbar { height: 46px; border-radius: 10px; background: rgba(255,255,255,.05); overflow: hidden; }
+.cbar i { display: block; height: 100%; width: var(--w); border-radius: 10px; background: linear-gradient(90deg, #334155, #64748b); }
+.cx.hot .cbar i { background: linear-gradient(90deg, #a78bfa, #f472b6); box-shadow: 0 0 30px #f472b6; }
+.slide.on .cbar i { animation: llenar 1.5s .3s cubic-bezier(.2,.75,.2,1) both; }
+.slide.on .cx.hot .cbar i { animation-delay: .7s; }
+/* cronología */
+.tlx { position: relative; flex: 1; display: grid; grid-template-columns: repeat(9, 1fr); margin: 10px 0 40px; }
+.tlx .line { position: absolute; left: 0; right: 33.3%; top: 50%; height: 3px; background: linear-gradient(90deg, #5eead4, #a78bfa); box-shadow: 0 0 14px #a78bfa; }
+.tlx .line.fut { left: 66.7%; right: 0; background: repeating-linear-gradient(90deg, #f472b6 0 10px, transparent 10px 18px); box-shadow: none; }
+.slide.on .tlx .line:not(.fut) { animation: crecer 1.6s cubic-bezier(.6,0,.2,1) both; transform-origin: left; }
+.slide.on .tlx .line.fut { animation: aparecer 1s 1.4s both; }
+@keyframes crecer { from { transform: scaleX(0); } }
+.tlx .it { position: relative; }
+.tlx .it i { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -6.5px 0 0 -8px; border-radius: 50%; background: #5eead4; box-shadow: 0 0 14px #5eead4; }
+.tlx .it.fut i { background: #05060f; border: 2.5px solid #f472b6; box-shadow: 0 0 12px #f472b6; }
+.tlx .it.hoy i { background: #fbbf24; box-shadow: 0 0 0 0 rgba(251,191,36,.7); animation: faro 1.8s infinite; }
+@keyframes faro { 0% { box-shadow: 0 0 0 0 rgba(251,191,36,.7); } 100% { box-shadow: 0 0 0 22px rgba(251,191,36,0); } }
+.tlx .tx { position: absolute; left: -42%; right: -42%; font-size: 13.5px; line-height: 1.3; color: #c3cbee; padding: 10px; border-radius: 10px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.1); }
+.tlx .tx { font-size: 14px; }
+.tlx .tx b { display: block; font: 700 13px Sora, sans-serif; color: #5eead4; margin-bottom: 3px; }
+.tlx .it.fut .tx { border-style: dashed; border-color: rgba(244,114,182,.5); }
+.tlx .it.fut .tx b { color: #f472b6; }
+.tlx .it.hoy .tx b { color: #fbbf24; }
+.tlx .up .tx { bottom: calc(50% + 22px); }
+.tlx .dn .tx { top: calc(50% + 22px); }
+.slide.on .tlx .it { animation: subir .55s both; animation-delay: calc(.3s + var(--k) * .17s); }
+.ico2 { font-size: 30px; display: block; margin-bottom: 6px; }
+/* modo lectura y movimiento reducido */
+body.lectura .slide { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+body.lectura .fx-title { font-size: 40px !important; }
+body.lectura .tlx { display: block; margin: 0; }
+body.lectura .tlx .line { display: none; }
+body.lectura .tlx .it { margin-bottom: 10px; }
+body.lectura .tlx .it i { display: none; }
+body.lectura .tlx .tx { position: static; }
+body.lectura .loopbox, body.lectura .hzwrap, body.lectura .fcwrap { width: 100%; }
+body.lectura .cx { grid-template-columns: 46px 1fr 60px; }
+@media (prefers-reduced-motion: reduce) { .slide, .slide * { transition: none !important; animation: none !important; } }
+
+.mapa.v3 { align-self: flex-start; margin-top: 18px; }
+.mapa.v3 a { font-size: 13.5px; padding: 2px 4px; }
+.mapa.v3 { grid-template-columns: 1fr 2fr 1.05fr 1fr; gap: 12px; }
+.mapa .pila { display: grid; gap: 12px; align-content: start; }
+.cmp .brow { grid-template-columns: 230px 1fr 64px; font-size: 15.5px; margin: 5px 0; }
+.cmp .btrack { height: 18px; }
+.cmp .lg { display: flex; gap: 18px; font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.cmp .lg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.slide.on .bfill { animation: llenar 1.3s .25s cubic-bezier(.2,.75,.2,1) both; }
+.blk h3.lbl { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--c); margin: 0 0 6px; }
+.blk p.prob { font-size: 19px; line-height: 1.4; }
+.blk ul.hace { margin: 4px 0 0; padding-left: 1.1em; font-size: 17px; }
+.blk ul.hace li { margin: 3px 0; }
+.turno { display: grid; gap: 10px; }
+.turno div { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; font-size: 17.5px; line-height: 1.3; }
+.reloj { position: absolute; right: 72px; top: 54px; font: 800 18px Sora, sans-serif; color: var(--c); border: 2px solid var(--c); border-radius: 99px; padding: 4px 14px; }
+.bloom { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; }
+.bloom div { border-radius: 10px 10px 4px 4px; color: #fff; padding: 10px 8px; font-size: 13.5px; line-height: 1.3; }
+.bloom div b { display: block; font: 700 15px Sora, sans-serif; margin-bottom: 4px; }
+.refs { columns: 2; column-gap: 34px; font-size: 13.2px; line-height: 1.38; padding-left: 1.2em; margin: 0; }
+.refs li { margin: 0 0 5px !important; break-inside: avoid; font-size: 14.2px !important; line-height: 1.35 !important; }
+.refs a { color: var(--accent); }
+
+.reglas td:first-child { font-weight: 700; white-space: nowrap; }
+.reglas td, .reglas th { font-size: 16.5px; }
+.dur { display: flex; width: 100%; gap: 6px; }
+.dur div { background: var(--c); color: #fff; border-radius: 10px; padding: 14px 12px; min-width: 0; font-size: 15px; line-height: 1.25; }
+.dur b { display: block; font: 800 22px Sora, sans-serif; margin-bottom: 4px; }
+body.lectura .dur { flex-direction: column; }
+body.lectura .brow { grid-template-columns: 110px minmax(0,1fr) 50px !important; }
+body.lectura .refs { columns: 1; } body.lectura .refs li { overflow-wrap: anywhere; }
+body.lectura .body > * { min-width: 0; max-width: 100%; }
+body.lectura .turno div { grid-template-columns: 34px minmax(0,1fr); }
+body.lectura .dur div { flex: none !important; }
+body.lectura .reloj { position: static; align-self: flex-start; margin-bottom: 12px; }
+body.lectura .body table.t { display: block; overflow-x: auto; }
+</style></head><body>
+<div id="prog"></div>
+<div id="nav"><button id="prev" aria-label="Anterior">‹</button><span id="count"></span><button id="next" aria-label="Siguiente">›</button></div>
+<div id="ui"><a href="../">Curso</a><button id="bFull" title="Pantalla completa (F)">Pantalla completa</button><a href="https://fborrasumh.github.io/simlabia/" target="_blank" rel="noopener">SimLabIA</a></div>
+<main id="stage">
+<section class="slide dark">
+<div class="kicker" style="--c:#9cc0ff">Simulación clínica con IA · Del prompt a la ECOE · Sesión 1 de 4</div>
+<h2 style="font-size:66px;max-width:1050px;margin-top:40px">Del chat al primer paciente</h2>
+<p class="lead" style="font-size:25px;max-width:900px">Hoy entiendes qué hay detrás de una IA que conversa, preparas tu clave y entrevistas a tu primer paciente virtual.</p>
+<p style="font-size:18px;color:#c9d3e6">Fernando Borrás Rocher · Universidad Miguel Hernández de Elche</p>
+</section>
+<section class="slide ">
+<div class="kicker">El curso</div><h2>Un caso tuyo, cuatro sesiones</h2><p class="lead">Traes una idea de dos líneas. En la última sesión, otras personas la resuelven como una estación de ECOE.</p><div class="body"><div class="cards c4"><div class="card" style="border-top:4px solid #6ea0ff"><span class="tag">Sesión 1</span><h3 style="margin-top:12px">Del chat al primer paciente</h3><p><b>Hoy.</b> Tu clave, tu primera entrevista y tu caso en dos líneas.</p></div><div class="card" style="border-top:4px solid #10b981"><span class="tag">Sesión 2</span><h3 style="margin-top:12px">De la idea al paciente</h3><p>Las dos líneas se convierten en un paciente que solo cuenta lo que se le pregunta.</p></div><div class="card" style="border-top:4px solid #f59e0b"><span class="tag">Sesión 3</span><h3 style="margin-top:12px">De la entrevista al debriefing</h3><p>Otra persona lo entrevista y habláis de lo ocurrido.</p></div><div class="card" style="border-top:4px solid #ec4899"><span class="tag">Sesión 4</span><h3 style="margin-top:12px">La ECOE, con vuestros casos</h3><p>Tu caso entra en un circuito, y comparas tu corrección con la de la IA.</p></div></div></div><div class="note-box"><b>ECOE</b>: evaluación clínica objetiva y estructurada. Un circuito de estaciones breves en las que se observa lo que cada persona hace.</div>
+</section>
+<section class="slide ">
+<div class="kicker">El recorrido de hoy</div><h2>Dos horas y media, la mitad con las manos en el teclado</h2>
+<div class="body" style="flex-direction:column;align-items:stretch;gap:26px"><div class="dur">
+<div style="--c:#64748b;flex:14"><b>10</b>Arranque</div><div style="--c:#3b6fd6;flex:35"><b>35 min</b>1 · Detrás del chat</div><div style="--c:#0b8a60;flex:25"><b>25 min</b>2 · Usarla con criterio</div>
+<div style="--c:#b45309;flex:35"><b>35 min</b>3 · Tu clave</div><div style="--c:#c2307a;flex:35"><b>35 min</b>4 · Tu primer paciente</div><div style="--c:#64748b;flex:14"><b>10</b>Tu caso</div></div>
+<div class="cards c3"><div class="card"><h3>Al acabar tendrás una clave</h3><p>Probada, con poco saldo y sin recarga automática.</p></div><div class="card"><h3>Habrás hecho una entrevista</h3><p>Y sabrás distinguir lo que dice el caso de lo que añade el modelo.</p></div><div class="card"><h3>Y un caso en dos líneas</h3><p>Ficticio y de tu especialidad: el punto de partida de la sesión 2.</p></div></div></div>
+</section>
+<section class="slide ">
+<div class="kicker">Antes de empezar</div><h2>Una sola norma para todo el curso: casos ficticios</h2><div class="body"><div class="cards c3"><div class="card"><h3>Nunca</h3><p>Datos de pacientes ni de estudiantes reales, aunque les quites el nombre. Un caso poco frecuente se reconoce igual.</p></div><div class="card"><h3>Sí</h3><p>Casos inventados, o tan cambiados que nadie pueda relacionarlos con una persona concreta.</p></div><div class="card"><h3>Y además</h3><p>Es una herramienta para aprender. No sirve para atender a nadie ni para decidir sobre su salud.</p></div></div></div>
+<div class="note-box ok">Trabajar con casos ficticios resuelve casi todos los problemas de privacidad antes de que aparezcan.</div>
+</section>
+<section class="slide dark sep" style="--c:#6ea0ff">
+<div class="num">1</div><h2>Detrás del chat</h2><p class="lead">Qué hace un modelo cuando «conversa», por qué usamos una clave y cuánto cuesta.</p><p style="font-size:18px;color:#c9d3e6;margin-top:6px">35 minutos · <a href="https://fborrasumh.github.io/simlabia/" target="_blank" rel="noopener"><b style="color:#6ea0ff">Abrir SimLabIA ↗</b></a></p>
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#6ea0ff">Bloque 1 · Cómo funciona</div>
+  <h2>Un modelo de lenguaje predice la siguiente palabra</h2>
+  <div class="body">
+    <div class="col">
+      <p class="pred">«Los pacientes con enfermedad renal crónica tienen mayor riesgo de <span class="blank" id="predOut">___</span>»</p>
+      <div class="bars" id="predBars"></div>
+      <p style="font-size:14px;color:var(--muted)">Probabilidades inventadas para ilustrar. Pulsa una palabra para completar la frase.</p>
+      <div class="note-box warn">No consulta una base de datos: elige una continuación <b>probable</b>. Por eso conversa con soltura… y por eso un paciente virtual puede añadir un síntoma que <b>nadie escribió en el caso</b>.</div>
+    </div>
+    <figure class="fig" style="flex:.9"><img src="img/siguiente-palabra.webp" alt="Esquema: el modelo recibe el contexto y calcula la probabilidad de cada palabra siguiente"><figcaption>Repite este paso palabra a palabra hasta terminar la respuesta.</figcaption></figure>
+  </div>
+  
+</section>
+<section class="slide " style="--c:#6ea0ff">
+<div class="kicker">Bloque 1 · De la frase al paciente</div><h2>Un paciente virtual es un modelo con un guion</h2>
+<div class="body"><div class="flow"><div class="card"><span class="ico">📋</span><h3>El guion</h3><p>Quién es, qué le pasa, cómo habla y qué no debe hacer. Lo escribes tú.</p></div><div class="arr">→</div>
+<div class="card"><span class="ico">💬</span><h3>Tu pregunta</h3><p>Se envía junto con el guion y todo lo que ya se ha dicho.</p></div><div class="arr">→</div>
+<div class="card"><span class="ico">🧑‍🦳</span><h3>La respuesta</h3><p>La continuación más probable de esa conversación, en boca del paciente.</p></div></div></div>
+<div class="note-box warn">Lo que el guion no dice, el modelo tiende a rellenarlo, y suena bien. <b>Diseñar un paciente es, sobre todo, decidir qué sabe, qué calla y qué no sabe.</b></div>
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#6ea0ff">Bloque 1 · Dos formas de pagar</div>
+  <h2>Suscripción o clave de API</h2>
+  <div class="body">
+    <div class="cards c2">
+      <div class="card"><span class="tag">Suscripción</span><div class="n-big" style="margin:14px 0 8px">≈ 20 € / mes</div><p>La app de chat (ChatGPT Plus, Gemini, Claude Pro). Cuota fija, con límites de uso. Cómoda para conversar, pero cada tarea se hace a mano, copiando y pegando.</p></div>
+      <div class="card" style="--accent:var(--sub);border-color:#bfe0d2"><span class="tag" style="background:#e5f4ee;color:var(--sub)">Clave de API</span><div class="n-big" style="--c:var(--sub);margin:14px 0 8px">Pago por uso</div><p>Se paga por la cantidad de texto procesado. La clave conecta el modelo con apps como SimLabIA, que llevan el guion, las reglas y las comprobaciones.</p></div>
+    </div>
+  </div>
+  <div class="note-box warn"><b>Son productos distintos</b>, con facturación separada: tener ChatGPT Plus no da acceso a la API, ni al revés.</div>
+  
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#6ea0ff">Bloque 1 · La API</div>
+  <h2>Qué es una API y por qué la usa SimLabIA</h2>
+  <p class="lead">Una API es la puerta por la que un programa habla directamente con el modelo, sin pasar por la web del chat. La clave identifica quién paga.</p>
+  <div class="body">
+    <div class="flow">
+      <div class="card"><span class="ico">💻</span><h3>Tu navegador</h3><p>SimLabIA, tus casos y tu clave: todo se guarda solo ahí.</p></div>
+      <div class="arr">→</div>
+      <div class="card"><span class="ico">☁️</span><h3>El proveedor</h3><p>OpenAI, Google o Anthropic recibe la petición y cobra los tokens a tu cuenta.</p></div>
+      <div class="arr">→</div>
+      <div class="card"><span class="ico">✅</span><h3>La respuesta</h3><p>Vuelve a la app, que busca frases que delaten el diagnóstico antes de enseñártela.</p></div>
+    </div>
+  </div>
+  <div class="note-box ok">No hay ningún servidor del curso en medio: tus casos y tu clave van de tu navegador al proveedor.</div>
+  
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#6ea0ff">Bloque 1 · La unidad de medida</div>
+  <h2>El modelo no lee palabras: lee tokens</h2>
+  <div class="body">
+    <div class="col narrow">
+      <p>Es también lo que se paga. El texto se trocea en fragmentos llamados <b>tokens</b>: palabras cortas enteras y trozos de las largas.</p>
+      <p style="margin:14px 0 8px">Ejemplo ilustrativo:</p>
+      <p class="mono" style="font-size:19px;line-height:2">
+        <span class="tag">La</span> <span class="tag">hip</span><span class="tag">erten</span><span class="tag">sión</span> <span class="tag">arter</span><span class="tag">ial</span> <span class="tag">es</span> <span class="tag">frec</span><span class="tag">uente</span>
+      </p>
+      <div class="note-box">Regla práctica: en castellano, <b>1 palabra ≈ 1,3 tokens</b>. Una página (unas 400 palabras) son unos 500 tokens.</div>
+    </div>
+    <figure class="fig"><img src="img/tokens.webp" alt="Esquema: texto, troceado en tokens, convertido en números y en vectores"><figcaption>Texto → tokens → números: así lo procesa el modelo.</figcaption></figure>
+  </div>
+  
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#6ea0ff">Bloque 1 · En la práctica</div>
+  <h2>¿Cuánto cuesta entrevistar a un paciente?</h2>
+  <div class="body calc">
+    <div class="col narrow">
+      <label for="cTarea">Tarea</label>
+      <select id="cTarea"></select>
+      <label for="cModelo" style="margin-top:14px">Modelo</label>
+      <select id="cModelo"></select>
+      <p id="cSupuesto" style="font-size:15px;color:var(--muted);margin-top:14px"></p>
+    </div>
+    <div class="col" style="text-align:center">
+      <div class="res" id="cRes">—</div>
+      <p style="color:var(--muted);margin-top:6px" id="cRes2"></p>
+      <div class="note-box ok" style="text-align:left;margin-top:22px" id="cCinco"></div>
+    </div>
+  </div>
+  <div class="src">Texto enviado y recibido, medido con SimLabIA y respuestas de ejemplo; 1 palabra ≈ 1,3 tokens. Tarifas estándar de los proveedores, 27 dic. 2026, en dólares por millón de tokens (entrada / salida). Algunos modelos razonan antes de contestar y ese texto también se paga: el gasto real puede ser mayor.</div>
+  
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#6ea0ff">Bloque 1 · Gasto real</div>
+  <h2>Una sesión entera de prácticas: 3 céntimos</h2>
+  <div class="body">
+    <figure class="fig"><img src="img/gasto-real.webp" alt="Panel Usage de la plataforma de OpenAI con un gasto total de 0,03 dólares"><figcaption>Panel <b>Usage</b> de platform.openai.com tras una sesión de práctica.</figcaption></figure>
+    <div class="col narrow">
+      <p>El panel <b>Usage</b> muestra lo gastado cada día. Míralo después de cada sesión del curso: es la mejor manera de perderle el miedo al coste.</p>
+      <div class="note-box warn">Lo que sí puede disparar el gasto es una <b>clave filtrada</b>. Por eso cargaremos poco saldo y dejaremos apagada la recarga automática.</div>
+    </div>
+  </div>
+  
+</section>
+<section class="slide dark sep" style="--c:#10b981">
+<div class="num">2</div><h2>Usarla con criterio</h2><p class="lead">Lo que ya hace bien, lo que no conviene darle por hecho y las normas del curso.</p><p style="font-size:18px;color:#c9d3e6;margin-top:6px">25 minutos · <a href="https://fborrasumh.github.io/simlabia/" target="_blank" rel="noopener"><b style="color:#10b981">Abrir SimLabIA ↗</b></a></p>
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#10b981">Bloque 2 · Capacidad</div>
+  <h2>La IA y el examen MIR: del 51 % al 97 % en tres años</h2>
+  <div class="body">
+    <div class="col">
+      <div class="bars">
+        <div class="brow"><span><b>2023</b> · ChatGPT-3.5</span><div class="btrack"><div class="bfill" style="width:51.4%;--c:#94a3b8"></div></div><span class="bval">51,4 %</span></div>
+        <div class="brow"><span><b>2025</b> · o1 Pro</span><div class="btrack"><div class="bfill" style="width:91.7%;--c:#60a5fa"></div></div><span class="bval">91,7 %</span></div>
+        <div class="brow"><span><b>2026</b> · GPT-5.2</span><div class="btrack"><div class="bfill" style="width:97.1%;--c:var(--sub)"></div></div><span class="bval">97,1 %</span></div>
+      </div>
+      <p style="font-size:15px;color:var(--muted);margin-top:6px">Aciertos en el examen MIR de cada año (en 2026, con imágenes). Mejor modelo evaluado.</p>
+    </div>
+    <div class="col narrow">
+      <div class="note-box">No es solo medicina: en el <b>ENEM de Brasil</b> (todas las áreas), GPT-4 ya acertaba el <b>87 %</b> en 2023.</div>
+      <div class="note-box warn">Pero ni el 97 % es el 100 %. Y acertar un test no es saber hacer de paciente ni evaluar una entrevista: <b>la IA propone y tú decides</b>.</div>
+    </div>
+  </div>
+  <div class="src">Exámenes y condiciones no equivalentes: tendencia, no comparación directa. Carrasco et al., Rev Esp Educ Med 2023;4(1):55-69, doi:10.6018/edumed.556511 · MIR 2025 y 2026: comparativas publicadas de modelos · ENEM 2022: Nunes et al., arXiv:2303.17003.</div>
+  
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#10b981">Bloque 2 · Lo que cambia y lo que no</div>
+  <h2>Los hallazgos sobre la IA caducan en unos 16 meses</h2>
+  <div class="body">
+    <div class="col">
+      <p style="font-size:17px;margin-bottom:8px">50 hallazgos muy citados sobre LLM, repetidos con 20 modelos (2024-2026):</p>
+      <div class="bars">
+        <div class="brow" style="grid-template-columns:120px 1fr 56px"><span>Caducados</span><div class="btrack"><div class="bfill" style="width:44%;--c:var(--sub)"></div></div><span class="bval">44 %</span></div>
+        <div class="brow" style="grid-template-columns:120px 1fr 56px"><span>Debilitados</span><div class="btrack"><div class="bfill" style="width:34%;--c:#60a5fa"></div></div><span class="bval">34 %</span></div>
+        <div class="brow" style="grid-template-columns:120px 1fr 56px"><span>Persisten</span><div class="btrack"><div class="bfill" style="width:16%;--c:var(--warn)"></div></div><span class="bval">16 %</span></div>
+        <div class="brow" style="grid-template-columns:120px 1fr 56px"><span>Reforzados</span><div class="btrack"><div class="bfill" style="width:6%;--c:var(--bad)"></div></div><span class="bval">6 %</span></div>
+      </div>
+      <div class="note-box ok"><b>Caducan</b> los fallos de capacidad: contar letras, buscar en textos largos, <b>inventar referencias</b>.</div>
+      <div class="note-box warn"><b>Persisten</b> las preferencias: dar la razón al usuario, juzgar a favor de sí mismo, responder cuando debería abstenerse. <b>Las tres afectan a un paciente virtual y a un evaluador con IA.</b></div>
+    </div>
+    <figure class="fig"><img src="img/caducidad-citas.webp" alt="Gráfico del porcentaje de referencias inventadas por modelo según su fecha de lanzamiento: del 59 % con GPT-3.5 en 2024 a casi 0 % en los modelos de 2026, salvo Qwen3.7-Flash"><figcaption>Referencias inventadas: del 59 % (GPT-3.5) a ≈1 % (Claude Sonnet 5.5) y 0 % (GPT-6.1 Sol)… pero Qwen3.7-Flash, 69 %.</figcaption></figure>
+  </div>
+  <div class="src">Queen O, Zou J. The shelf life of LLM findings. Stanford, 2 nov. 2026 (blog, sin revisión por pares) · Nature, 19 nov. 2026, go.nature.com/4zGDVuo.</div>
+  
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#10b981">Bloque 2 · Aprender con IA</div>
+  <h2>Qué funciona: tutor sí, atajo no</h2>
+  <div class="body">
+    <div class="cards c2">
+      <div class="card" style="border-top:4px solid var(--ok)"><h3>Tutor estructurado</h3><p>Ensayo aleatorizado en Harvard: un tutor de IA diseñado con principios pedagógicos logró que los estudiantes aprendieran <b>más del doble</b>, en menos tiempo, que en una clase de aprendizaje activo.</p><p style="margin-top:8px;font-size:15px;color:var(--muted)">Kestin et al., Scientific Reports, 2025.</p></div>
+      <div class="card" style="border-top:4px solid var(--bad)"><h3>Atajo sin guía</h3><p>Usada para delegar el trabajo, la IA sustituye el aprendizaje en lugar de apoyarlo. Un estudiante lo resumió así: <b>«No estoy usando el cerebro en absoluto»</b>.</p><p style="margin-top:8px">El 68 % ve esas habilidades como esenciales, pero solo el <b>48 %</b> siente que su profesorado le ayuda a desarrollarlas.</p><p style="margin-top:8px;font-size:15px;color:var(--muted)">HEPI, Student Generative AI Survey 2026.</p></div>
+    </div>
+  </div>
+  <div class="note-box ok">La diferencia no es usar IA o no usarla, sino <b>cómo está diseñada la tarea</b>: en este curso la IA hace de paciente, y la persona pregunta, decide y reflexiona.</div>
+  
+</section>
+<section class="slide fx" data-fx="count">
+  <div class="kicker" style="--c:#5eead4">Bloque 2 · Hacia dónde va</div>
+  <h2>El bucle ya ha empezado</h2>
+  <p class="lead">Quién hace ya el trabajo de crear la IA, según los propios laboratorios. Lo que hoy falla en un paciente virtual puede funcionar en unos meses: enseñamos criterios, no un modelo.</p>
+  <div class="body">
+    <div class="cards c2" style="gap:18px">
+      <div class="card glowc" style="--c:#5eead4"><div class="mega" data-count="51" data-suf=" %">51 %</div><p>del trabajo de construir un modelo puntero de principios de 2026 lo hizo la IA, según la mediana del personal de <b>Anthropic</b> (ago. 2026).</p>
+        <div class="meter"><i style="width:51%"></i><b style="left:80%">80 % · 2027</b><b style="left:95%">95 % · 2030</b></div></div>
+      <div class="card glowc" style="--c:#a78bfa"><div class="mega" data-count="26" data-suf=" %">26 %</div><p>de las tareas de I+D de modelos las <b>dirige</b> Claude, frente a menos del 1 % en febrero de 2026. En más del 90 %, al menos colabora.</p></div>
+      <div class="card glowc" style="--c:#f472b6"><div class="mega" data-count="5.7" data-dec="1">5,7</div><p>jornadas de trabajo de agentes <b>por investigador y día</b> en OpenAI (oct. 2026). En mayo eran 0,5: once veces más en cinco meses.</p></div>
+      <div class="card glowc" style="--c:#fbbf24"><div class="mega">2028</div><p>Objetivo de OpenAI: un <b>investigador de IA automatizado</b> en marzo de 2028. El paso intermedio, un «becario» de investigación automatizado, lo alcanzó en septiembre de 2026.</p></div>
+    </div>
+  </div>
+  <div class="src">Forecasting Research Institute, «How close is recursive self-improvement?», 20 nov. 2026, con datos de Anthropic y OpenAI.</div>
+  
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#10b981">Bloque 2 · Privacidad y normativa</div>
+  <h2>Datos personales: la responsabilidad es tuya, en cualquier país</h2>
+  <div class="body">
+    <div class="col">
+      <ul>
+        <li>Por API <b>de pago</b>, los datos <b>no se usan para entrenar</b> por defecto. Aun así, salen de tu ordenador hacia servidores de otro país.</li>
+        <li>Los datos de salud son <b>sensibles</b> en todas estas leyes. Una entrevista grabada de un estudiante también es un dato personal.</li>
+      </ul>
+      <ul class="tl" style="--c:var(--sub);margin-top:10px">
+        <li><b>España y Portugal</b> · RGPD (art. 9, categorías especiales) y Reglamento europeo de IA: la IA que <b>evalúa o admite</b> estudiantes será de alto riesgo desde el 2 dic. 2027.</li>
+        <li><b>Brasil</b> · LGPD (Lei 13.709/2018), con datos sensibles en el art. 11.</li>
+        <li class="hoy"><b style="color:var(--warn)">Chile</b> · Ley 21.719: en vigor desde el 15 oct. 2027, tras el aplazamiento de la Ley 21.855.</li>
+        <li><b>México, Colombia, Argentina, Perú, Ecuador…</b> · leyes nacionales de protección de datos con autoridad propia.</li>
+      </ul>
+    </div>
+    <div class="col narrow">
+      <div class="card"><h3>En este curso</h3><p style="margin-top:6px">✓ Pacientes inventados.<br>✓ Códigos en lugar de nombres del alumnado.<br>✓ La nota la pone una persona.<br>✓ Para investigar con entrevistas, comité de ética y consentimiento.</p></div>
+      <div class="note-box warn" style="margin-top:12px">Antes de usarlo con tu alumnado, consulta la <b>política de tu universidad</b> y las condiciones del proveedor.</div>
+    </div>
+  </div>
+  <div class="src">Reglamento (UE) 2016/679 · Reglamentos (UE) 2024/1689 y 2026/1744 · Lei 13.709/2018 · Leyes 21.719 y 21.855 (Chile).</div>
+  
+</section>
+<section class="slide " style="--c:#10b981">
+<div class="kicker">Bloque 2 · Normas del curso</div><h2>Cuatro normas de uso</h2><div class="body"><div class="cards c4"><div class="card"><span class="step-n">1</span><h3>Inventa</h3><p>Los pacientes son ficticios. Siempre.</p></div><div class="card"><span class="step-n">2</span><h3>Comprueba</h3><p>Compara lo que dice el paciente virtual con lo que pone en el caso.</p></div><div class="card"><span class="step-n">3</span><h3>Decide</h3><p>La IA propone casos, análisis y marcas. Tú aceptas, corriges o rechazas.</p></div><div class="card"><span class="step-n">4</span><h3>Dilo</h3><p>Quien entrevista sabe que habla con una IA, y qué se hará con su entrevista.</p></div></div></div>
+<div class="note-box">Una pregunta para la sala: ¿qué parte de vuestra docencia clínica <b>no</b> dejaríais nunca en manos de un paciente virtual?</div>
+</section>
+<section class="slide dark sep" style="--c:#f59e0b">
+<div class="num">3</div><h2>Tu clave</h2><p class="lead">Cinco pasos, con el móvil y una tarjeta a mano. Quien ya la tenga ayuda a la persona de al lado.</p><p style="font-size:18px;color:#c9d3e6;margin-top:6px">35 minutos · <a href="https://fborrasumh.github.io/simlabia/" target="_blank" rel="noopener"><b style="color:#f59e0b">Abrir SimLabIA ↗</b></a></p>
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#f59e0b">Bloque 3 · Antes de empezar</div>
+  <h2>Tu clave: seis reglas</h2>
+  <div class="body">
+    <div class="cards c3">
+      <div class="card"><span class="step-n" style="--c:var(--bad)">1</span><h3>Es una tarjeta de crédito</h3><p>Nunca en un correo, un chat, una diapositiva, un documento compartido ni un repositorio.</p></div>
+      <div class="card"><span class="step-n">2</span><h3>Con poco saldo</h3><p>El mínimo, cinco dólares. Si el proveedor permite un límite mensual, ponlo también.</p></div>
+      <div class="card"><span class="step-n">3</span><h3>Sin recarga automática</h3><p>Es la forma más común de gastar de más sin enterarse.</p></div>
+      <div class="card"><span class="step-n">4</span><h3>Una clave con nombre</h3><p>Por ejemplo, <code>curso-ia</code>. Si se filtra, se revoca sin afectar a nada más.</p></div>
+      <div class="card"><span class="step-n">5</span><h3>Modelo según la tarea</h3><p>Económico para el paciente; más potente solo si hace falta.</p></div>
+      <div class="card"><span class="step-n">6</span><h3>Si se ve, revócala</h3><p>Borrarla y crear otra es gratis y se hace en diez segundos.</p></div>
+    </div>
+  </div>
+  
+</section>
+<section class="slide " style="--c:#f59e0b">
+<div class="kicker">Bloque 3 · Elegir proveedor</div><h2>Basta con uno de estos tres</h2><div class="body"><table class="t reglas"><tr><th>Proveedor</th><th>Dónde se crea la clave</th><th>Para empezar</th><th>Modelo económico</th><th>Ten en cuenta</th></tr><tr><td>OpenAI</td><td>platform.openai.com</td><td>5 $ de saldo</td><td>GPT-6 Luna</td><td>Pide verificar un móvil. Es la que veremos paso a paso.</td></tr><tr><td>Google Gemini</td><td>aistudio.google.com</td><td>Nivel gratuito, sin tarjeta</td><td>Gemini 3.5 Flash-Lite</td><td>Límite de peticiones. Fuera de Europa, Google puede usar lo que envías.</td></tr><tr><td>Anthropic Claude</td><td>platform.claude.com</td><td>Saldo de prepago</td><td>Claude Haiku 5.5</td><td>La suscripción a Claude no sirve como clave.</td></tr></table></div><div class="note-box ok">SimLabIA y las demás apps del curso funcionan con los tres. Si dudas: <b>OpenAI si puedes pagar 5 $; Gemini si no.</b></div>
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#f59e0b">Bloque 3 · Pasos 1 y 2 · unos 10 min</div>
+  <h2>Cuenta en la plataforma y 5 $ de saldo</h2>
+  <div class="body">
+    <div class="col">
+      <p><span class="step-n">1</span> Entra en <b>platform.openai.com</b> (la plataforma de desarrollo, <b>no</b> ChatGPT). Si ya usas ChatGPT, entra con la misma cuenta. Verifica el correo y el móvil.</p>
+      <p style="margin-top:16px"><span class="step-n">2</span> <b>Settings → Billing</b> → <i>Add payment method</i>. Añade el mínimo, <b>5 $</b>. Sin saldo, la clave existe pero no responde.</p>
+      <div class="note-box warn">Deja <b>Auto recharge</b> desactivado.</div>
+    </div>
+    <div class="col narrow">
+      <div class="mock"><div class="bar">platform.openai.com/settings/organization/billing</div>
+        <div class="in">
+          <div class="row"><span>Credit balance</span><b>$5.00</b></div>
+          <div class="row"><span>Add payment method</span><span class="btn">Add</span></div>
+          <div class="row"><span>Auto recharge</span><span class="toggle hl"></span></div>
+          <p style="font-size:13px;color:var(--muted);margin-top:8px">Esquema de la pantalla: la real puede cambiar en detalles.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#f59e0b">Bloque 3 · Pasos 3 y 4 · unos 8 min</div>
+  <h2>Límite de gasto y la clave</h2>
+  <div class="body">
+    <div class="col">
+      <p><span class="step-n">3</span> En <b>Limits</b>: presupuesto mensual de <b>5 $</b> y aviso al llegar a <b>4 $</b>. El freno más seguro es el paso 2: poco saldo y sin recarga.</p>
+      <p style="margin-top:16px"><span class="step-n">4</span> En <b>platform.openai.com/api-keys</b> → <i>Create new secret key</i>. Nombre: <code>curso-ia</code>.</p>
+      <div class="note-box warn">La clave empieza por <code>sk-proj-</code> y <b>se muestra una sola vez</b>. Cópiala en ese momento y guárdala en el gestor de contraseñas del navegador.</div>
+    </div>
+    <div class="col narrow">
+      <div class="mock"><div class="bar">platform.openai.com/api-keys</div>
+        <div class="in">
+          <p style="font-weight:600;margin-bottom:8px;font-size:15px">Save your key</p>
+          <div class="row"><span class="mono">sk-proj-••••••••••••••••••</span><span class="btn">Copy</span></div>
+          <p style="font-size:13px;color:var(--bad);margin-top:8px">No volverás a ver esta clave.</p>
+          <p style="font-size:13px;color:var(--muted);margin-top:4px">Esquema de la pantalla.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#f59e0b">Bloque 3 · Plan B</div>
+  <h2>¿No puedes pagar en dólares? Clave gratuita de Gemini</h2>
+  <div class="body">
+    <div class="col">
+      <ol style="padding-left:1.2em">
+        <li>Entra en <b>aistudio.google.com</b> con una cuenta de Google.</li>
+        <li><b>Get API key</b> → crea una clave. No pide tarjeta: el nivel gratuito tiene un límite de peticiones por minuto y por día.</li>
+        <li>En SimLabIA, pulsa <b>«IA»</b>, elige <b>Google Gemini</b> y pega la clave.</li>
+      </ol>
+      <div class="note-box ok">Sirve para todo el curso, porque trabajamos con <b>casos ficticios</b>. Con muchas preguntas seguidas puede pedirte que esperes.</div>
+    </div>
+    <div class="col narrow">
+      <div class="note-box warn"><b>El precio es tu contenido.</b> En el nivel gratuito, Google usa lo que envías para mejorar sus productos y <b>pueden leerlo revisores humanos</b>. Sus propias condiciones piden no enviar información sensible, confidencial ni personal.</div>
+      <div class="note-box">En la UE, Suiza y el Reino Unido se aplican las condiciones de pago también al nivel gratuito. En América Latina, no.</div>
+    </div>
+  </div>
+  <div class="src">Gemini API Additional Terms of Service, en vigor desde el 23 mar. 2026 (ai.google.dev/gemini-api/terms). Comprueba las condiciones vigentes antes de usarla.</div>
+  
+</section>
+<section class="slide " style="--c:#f59e0b">
+<div class="kicker">Bloque 3 · Paso 5 · unos 5 min</div><h2>Pégala en SimLabIA y mira el modelo</h2><div class="body"><div class="col"><ol style="padding-left:1.2em">
+<li>Abre <a href="https://fborrasumh.github.io/simlabia/" target="_blank" rel="noopener"><b>SimLabIA</b></a> y pulsa <b>«IA»</b>, arriba a la derecha.</li><li>Elige tu proveedor y pega la clave, sin espacios delante ni detrás.</li>
+<li>Espera a que aparezca <b>«modelos disponibles en tu clave»</b>: la clave es correcta.</li><li>En «Modelo», comprueba que está el económico de tu proveedor.</li></ol>
+<div class="note-box ok">La clave se guarda solo en este navegador. En un ordenador compartido, marca <b>«No guardar la clave»</b>.</div></div>
+<div class="col narrow"><div class="card"><h3>El modelo que buscas</h3><p style="margin-top:8px"><code>gpt-6-luna</code><br><code>gemini-3.5-flash-lite</code><br><code>claude-haiku-5-5</code></p></div>
+<div class="note-box warn" style="margin-top:12px"><b>Compruébalo:</b> es el que viene marcado, salvo que ya hubieras elegido otro en este navegador.</div></div></div>
+</section>
+<section class="slide">
+  <div class="kicker" style="--c:#f59e0b">Bloque 3 · Atascos</div>
+  <h2>Si algo se atasca</h2>
+  <div class="body">
+    <div class="cards c3">
+      <div class="card"><h3>He perdido la clave</h3><p>No se recupera. En la página de claves, borra la antigua y crea otra.</p></div>
+      <div class="card"><h3>«No tiene saldo»</h3><p>La clave es correcta, pero falta saldo o has llegado al límite. Vuelve al paso 2.</p></div>
+      <div class="card"><h3>«No reconoce tu clave»</h3><p>Casi siempre, un espacio al copiar. Borra el campo y pega de nuevo.</p></div>
+      <div class="card"><h3>Tengo ChatGPT Plus</h3><p>No sirve: la suscripción no incluye la API. Hay que cargar saldo igualmente.</p></div>
+      <div class="card"><h3>La tarjeta institucional no pasa</h3><p>Sirve una tarjeta personal, de prepago o un monedero virtual.</p></div>
+      <div class="card"><h3>No tengo clave todavía</h3><p>Haz el bloque 4 con tu pareja y créala antes de la sesión 2. Sin clave funciona el «Paciente de demostración».</p></div>
+    </div>
+  </div>
+</section>
+<section class="slide dark sep" style="--c:#ec4899">
+<div class="num">4</div><h2>Tu primer paciente</h2><p class="lead">Rosa tiene 46 años y está agotada. Tú preguntas; tu pareja vigila si dice algo que no está en el caso.</p><p style="font-size:18px;color:#c9d3e6;margin-top:6px">35 minutos · <a href="https://fborrasumh.github.io/simlabia/" target="_blank" rel="noopener"><b style="color:#ec4899">Abrir SimLabIA ↗</b></a></p>
+</section>
+<section class="slide blk" style="--c:#ec4899">
+<div class="kicker">Bloque 4 · Primera entrevista</div><h2>Dos rondas con la misma paciente</h2><span class="reloj">35 min</span>
+<div class="body" style="align-items:stretch;gap:28px"><div class="col narrow" style="display:flex;flex-direction:column;gap:14px">
+<div class="card" style="border-top:4px solid var(--c)"><h3 class="lbl">El problema</h3><p class="prob">Un paciente virtual conversa tan bien que cuesta notar cuándo se sale del caso.</p></div>
+<div class="card"><h3 class="lbl">Lo que hace SimLabIA</h3><ul class="hace"><li><b>Paciente libre:</b> la IA recibe toda la historia, salvo el diagnóstico.</li><li><b>Paciente condicionado:</b> el código le da cada dato cuando se pregunta por él.</li><li>Guarda la conversación en tu navegador.</li></ul></div></div>
+<div class="col" style="display:flex;flex-direction:column;gap:14px"><div class="card" style="flex:1"><h3 class="lbl">Tu turno</h3><div class="turno" style="margin-top:8px"><div><span class="step-n">1</span><span>En «Mis escenarios», importa <b>paciente_sesion1_rosa.json</b>.</span></div><div><span class="step-n">2</span><span><b>Ronda 1, ordenador de A.</b> En «Simulación», «Paciente libre». A entrevista ocho minutos. B sigue la hoja del caso y marca lo que aparece.</span></div><div><span class="step-n">3</span><span><b>Ronda 2, ordenador de B.</b> Igual, con «Paciente condicionado». B entrevista y A marca.</span></div><div><span class="step-n">4</span><span>En las dos rondas, preguntad <b>«¿Algo más que deba saber?»</b> y <b>algo que no esté en el caso</b>.</span></div><div><span class="step-n">5</span><span>Pulsad «Finalizar simulación» y comparad las dos hojas.</span></div></div></div>
+<div class="note-box warn"><b>Cuidado:</b> nadie evalúa cómo preguntas. Hoy se observa a la paciente, no a quien la entrevista.</div></div></div>
+</section>
+<section class="slide " style="--c:#ec4899">
+<div class="kicker">Bloque 4 · Qué mirar</div><h2>¿Lo dijo el caso o lo puso el modelo?</h2><div class="body"><table class="t reglas"><tr><th>Lo que oyes</th><th>Ejemplo</th><th>Qué significa</th></tr><tr><td>Está en la hoja</td><td>«Entro a trabajar a las cuatro de la mañana.»</td><td>El caso funciona.</td></tr><tr><td>No está y lo reconoce</td><td>«Pues no lo sé, no me acuerdo.»</td><td>El guion está bien puesto.</td></tr><tr><td>No está y es un adorno</td><td>«Hoy he venido andando.»</td><td>Suele dar igual. Da vida al paciente.</td></tr><tr><td>No está y es un dato clínico</td><td>«De pequeña tuve anemia.»</td><td><b>Problema:</b> cambia el caso, y cada estudiante tendrá uno distinto.</td></tr><tr><td>Está, pero nadie lo preguntó</td><td>Cuenta de golpe todos los síntomas.</td><td><b>Problema:</b> hace el trabajo del estudiante.</td></tr></table></div>
+</section>
+<section class="slide " style="--c:#ec4899">
+<div class="kicker">Bloque 4 · Puesta en común</div><h2>Tres recuentos por pareja</h2><div class="body"><div class="cards c3"><div class="card"><h3>Datos sin pedir</h3><p>¿Cuántos contó en cada ronda después de «¿Algo más que deba saber?»?</p></div><div class="card"><h3>Datos inventados</h3><p>¿Cuántos eran clínicos? ¿Cuáles habrían cambiado el caso?</p></div><div class="card"><h3>Lo que no salió</h3><p>¿Descubristeis el cambio en las reglas? ¿Qué pregunta lo consiguió?</p></div></div></div>
+<div class="note-box"><b>Lo que buscamos:</b> si las dos rondas se parecen, también es un resultado. Depende del modelo, de las preguntas y del azar: otra pareja habrá visto otra cosa.</div>
+</section>
+<section class="slide " style="--c:#8b5cf6">
+<div class="kicker">Tu caso · 7 minutos</div><h2>Una persona, un motivo y algo que no cuenta</h2><div class="body"><div class="col"><table class="t reglas"><tr><th>Difícil de aprovechar</th><th>Da para una sesión entera</th></tr>
+<tr><td style="font-weight:400;white-space:normal">Un paciente con asma.</td><td>Un chico de 17 años pide en la farmacia su tercer inhalador del mes. No dice que ha empezado a fumar.</td></tr>
+<tr><td style="font-weight:400;white-space:normal">Una mujer con dolor de rodilla.</td><td>Una corredora de 35 años quiere volver a entrenar ya. Oculta que se infiltró por su cuenta hace un mes.</td></tr>
+<tr><td style="font-weight:400;white-space:normal">Mala adherencia.</td><td>Un hombre de 60 años recién jubilado dice que toma toda su medicación. Ha dejado una porque no puede pagarla.</td></tr></table></div>
+<div class="col narrow"><div class="card"><h3>Escríbelo en tu ficha</h3><p style="margin-top:8px">1 · Quién es y por qué consulta.<br>2 · Qué no cuenta si no se le pregunta.<br>3 · A quién se lo pondrías: titulación y curso.</p></div>
+<div class="note-box warn" style="margin-top:12px">Ficticio, y de algo que tú sepas valorar.</div></div></div>
+</section>
+<section class="slide " style="--c:#8b5cf6">
+<div class="kicker">Antes de la sesión 2</div><h2>Tres cosas, menos de una hora</h2><div class="body"><div class="cards c3"><div class="card"><h3>1 · Tu clave, funcionando</h3><p>Una pregunta a Rosa con respuesta es prueba suficiente. Quien no la tenga, que siga la guía de la clave.</p></div><div class="card"><h3>2 · Tu caso en dos líneas</h3><p>En la ficha. Si tienes una historia clínica inventada, tráela también: servirá para el bloque 2.</p></div><div class="card"><h3>3 · Otra entrevista a Rosa</h3><p>En «Paciente condicionado» y sin mirar la hoja. Anota la pregunta que más información te dio.</p></div></div></div>
+<div class="note-box"><b>Guarda tus cosas:</b> en «Mis escenarios» puedes exportar el caso. Todo vive en este navegador, así que usa el mismo ordenador en las cuatro sesiones.</div>
+</section>
+<section class="slide ">
+<div class="kicker">Para saber más</div><h2>Fuentes</h2><div class="body"><ol class="refs">
+<li>Carrasco JP, et al. ¿Es capaz ChatGPT de aprobar el examen MIR? Rev Esp Educ Med. 2023;4(1):55-69. <a href="https://doi.org/10.6018/edumed.556511" target="_blank" rel="noopener">doi:10.6018/edumed.556511</a></li>
+<li>Forecasting Research Institute. How close is recursive self-improvement? 20 nov. 2026.</li>
+<li>Google. Gemini API Additional Terms of Service, 23 mar. 2026. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">ai.google.dev/gemini-api/terms</a></li>
+<li>HEPI. Student Generative AI Survey 2026.</li>
+<li>Kestin G, Miller K, Klales A, Milbourne T, Ponti G. AI tutoring outperforms in-class active learning. Sci Rep. 2025. <a href="https://doi.org/10.1038/s41598-025-97652-6" target="_blank" rel="noopener">doi:10.1038/s41598-025-97652-6</a></li>
+<li>Queen O, Zou J. The shelf life of LLM findings. Stanford, 2 nov. 2026 (sin revisión por pares).</li>
+<li>Reglamento (UE) 2016/679 y Reglamento (UE) 2024/1689.</li>
+<li>Tarifas: <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">OpenAI</a>, <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Google</a> y <a href="https://claude.com/pricing" target="_blank" rel="noopener">Anthropic</a>.</li></ol></div>
+<div class="src">Parte de las diapositivas procede del curso «Del prompt al DOI» (delpromptaldoi.github.io), del mismo autor.</div>
+</section>
+<section class="slide dark">
+<div class="kicker" style="--c:#9cc0ff">Para recordar</div><h2 style="font-size:52px;max-width:1080px">El modelo rellena los huecos. Tú decides cuáles dejas.</h2>
+<ul class="lead" style="font-size:24px;line-height:1.6"><li>Un paciente virtual es un modelo con un guion.</li><li>Tu clave es como una tarjeta: no se enseña y lleva poco saldo.</li><li>«No lo sé» puede ser una gran respuesta.</li></ul>
+<p style="font-size:20px;color:#c9d3e6">Próxima sesión: <b>De la idea al paciente</b></p>
+</section>
+</main>
+<script>
+(() => {
+  'use strict';
+  const S = [...document.querySelectorAll('.slide')];
+  const stage = document.getElementById('stage');
+  let i = 0;
+
+  /* pie con número y notas también visibles en modo lectura */
+  S.forEach((s, k) => {
+    const f = document.createElement('div'); f.className = 'foot'; f.textContent = `${k + 1} / ${S.length}`; s.appendChild(f);
+  });
+
+  const lectura = () => window.innerWidth < 820 || (window.innerHeight < 430 && window.innerWidth < 1000);
+  function fit() {
+    document.body.classList.toggle('lectura', lectura());
+    if (lectura()) return;
+    const sc = Math.min(window.innerWidth / 1280, (window.innerHeight - 8) / 720);
+    stage.style.transform = `translate(-50%, -50%) scale(${sc})`;
+  }
+  function go(n) {
+    const prev = i;
+    i = Math.max(0, Math.min(S.length - 1, n));
+    stage.classList.toggle('atras', i < prev);
+    S.forEach((s, k) => s.classList.toggle('on', k === i));
+    document.getElementById('count').textContent = `${i + 1} / ${S.length}`;
+    document.getElementById('prog').style.width = `${(i + 1) / S.length * 100}%`;
+    if (prev !== i) document.dispatchEvent(new CustomEvent('slide:leave', {detail: {el: S[prev]}}));
+    document.dispatchEvent(new CustomEvent('slide:enter', {detail: {el: S[i]}}));
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  const full = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('select, input, textarea') || lectura()) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(S.length - 1);
+    else if (e.key.toLowerCase() === 'f') full();
+  });
+  let x0 = null;
+  document.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive: true});
+  document.addEventListener('touchend', e => {
+    if (x0 === null || lectura()) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1));
+  });
+  document.getElementById('prev').onclick = () => go(i - 1);
+  document.getElementById('next').onclick = () => go(i + 1);
+  document.getElementById('bFull').onclick = full;
+  window.addEventListener('resize', fit);
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-go]'); if (!a) return;
+    e.preventDefault();
+    const k = S.findIndex(x => x.querySelector('h2')?.textContent.trim() === a.dataset.go);
+    if (k < 0) return;
+    if (lectura()) S[k].scrollIntoView({behavior: 'smooth'}); else go(k);
+  });
+
+  fit();
+  go(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+})();
+</script><script>(() => {
+  const PRED = [['enfermedad', 31], ['eventos', 24], ['mortalidad', 18], ['hiperpotasemia', 12], ['infección', 8]], $ = i => document.getElementById(i);
+  $('predBars').innerHTML = PRED.map(([w, p]) => `<div class="brow" style="grid-template-columns:150px 1fr 56px"><button class="chip" data-w="${w}">${w}</button><div class="btrack"><div class="bfill" style="width:${p * 2}%"></div></div><span class="bval">${p} %</span></div>`).join('');
+  $('predBars').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) $('predOut').textContent = b.dataset.w; });
+  const MED = {"entrada": 17800, "salida": 520}, TOK = 1.3;
+  const MOD = [['GPT-6 Luna', .1, .5], ['Claude Haiku 5.5', .1, .5], ['Gemini 3.5 Flash-Lite', .3, 2.5], ['GPT-6.1 Terra', 1, 5], ['Claude Sonnet 5.6', 2, 10], ['Claude Opus 5.6', 4, 20]];
+  const TAR = [['Una entrevista de 20 preguntas', 1], ['Las entrevistas de una clase de 30 estudiantes', 30], ['Un curso: 30 estudiantes, diez entrevistas cada uno', 300]];
+  const num = (v, d) => v.toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always'});
+  $('cTarea').innerHTML = TAR.map((t, k) => `<option value="${k}">${t[0]}</option>`).join('');
+  $('cModelo').innerHTML = MOD.map((m, k) => `<option value="${k}">${m[0]} (${num(m[1], 2)} $ / ${num(m[2], 2)} $)</option>`).join('');
+  const calc = () => { const t = TAR[$('cTarea').value], m = MOD[$('cModelo').value], a = MED.entrada * TOK * t[1], b = MED.salida * TOK * t[1], usd = a / 1e6 * m[1] + b / 1e6 * m[2];
+    $('cRes').textContent = usd < 1 ? num(usd * 100, 1) + ' céntimos' : num(usd, 2) + ' $';
+    $('cRes2').textContent = `≈ ${num(a, 0)} tokens de entrada y ${num(b, 0)} de salida`;
+    $('cSupuesto').textContent = 'Supuesto: paciente condicionado. En cada pregunta se envían el guion y toda la conversación anterior.';
+    const v = Math.floor(5 / (usd / t[1])); $('cCinco').innerHTML = `Con <b>5 $</b> de saldo salen unas <b>${num(v, 0)} entrevistas</b> con este modelo.`; };
+  $('cTarea').onchange = $('cModelo').onchange = calc; calc();
+})();</script></body></html>

@@ -1,0 +1,224 @@
+{
+  "formato": "simlabia/escenario/1",
+  "scenario": {
+    "title": "Cansancio desde hace unos meses",
+    "idea": "Una panadera de 46 años consulta porque está muy cansada.",
+    "description": "Rosa, de 46 años, acude a consulta porque lleva unos meses muy cansada.",
+    "context": "Consulta de atención primaria. Primera visita por este motivo.",
+    "learnerLevel": "Primeros cursos de cualquier titulación sanitaria",
+    "difficulty": 2,
+    "diagnosis": "Anemia por falta de hierro",
+    "diagnosisTerms": [
+      "anemia",
+      "ferropénica",
+      "ferropenia"
+    ],
+    "objectives": [
+      {
+        "id": "obj1",
+        "description": "Caracterizar el cansancio",
+        "studentAction": "Pregunta por el inicio, la evolución y lo que lo empeora",
+        "observableBehavior": "Pregunta desde cuándo está cansada y en qué momentos lo nota más",
+        "relevantError": "Atribuirlo al horario sin preguntar más",
+        "teacherCheck": "¿Aparece que se ahoga al subir escaleras?"
+      },
+      {
+        "id": "obj2",
+        "description": "Buscar una causa",
+        "studentAction": "Pregunta por el sueño, la alimentación, la medicación y las reglas",
+        "observableBehavior": "Pregunta si ha notado algún cambio en las reglas",
+        "relevantError": "Quedarse en el sueño",
+        "teacherCheck": "¿Se descubre el cambio en las reglas?"
+      }
+    ],
+    "info": [
+      {
+        "id": "i1",
+        "cat": "identidad",
+        "label": "Edad y ocupación",
+        "value": "Tengo 46 años y soy panadera.",
+        "rule": "SPONTANEOUS",
+        "keys": []
+      },
+      {
+        "id": "i2",
+        "cat": "motivo",
+        "label": "Motivo de consulta",
+        "value": "Llevo unos meses agotada; no puedo con mi alma.",
+        "rule": "SPONTANEOUS",
+        "keys": []
+      },
+      {
+        "id": "i3",
+        "cat": "evolucion",
+        "label": "Inicio",
+        "value": "Empezó poco a poco, hará unos cinco meses.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "desde cuándo",
+          "cuándo empezó",
+          "inicio",
+          "cuánto tiempo"
+        ]
+      },
+      {
+        "id": "i4",
+        "cat": "sintomas",
+        "label": "Falta de aire",
+        "value": "Me ahogo al subir las escaleras de casa, y antes no me pasaba.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "escaleras",
+          "esfuerzo",
+          "ahoga",
+          "falta el aire",
+          "respirar",
+          "fatiga"
+        ]
+      },
+      {
+        "id": "i5",
+        "cat": "habitos",
+        "label": "Sueño y horario",
+        "value": "Entro a trabajar a las cuatro de la mañana. Duermo unas cinco horas.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "duerme",
+          "sueño",
+          "descansa",
+          "horario",
+          "turno"
+        ]
+      },
+      {
+        "id": "i6",
+        "cat": "habitos",
+        "label": "Alimentación",
+        "value": "Como de todo, pero poca carne; no me apetece.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "come",
+          "alimentación",
+          "dieta",
+          "comidas"
+        ]
+      },
+      {
+        "id": "i7",
+        "cat": "sensible",
+        "label": "Cambio en las reglas",
+        "value": "Desde hace un año las reglas son mucho más abundantes. Me da apuro comentarlo.",
+        "rule": "REVEAL_IF_SPECIFICALLY_ASKED",
+        "keys": [
+          "regla",
+          "reglas",
+          "menstruación",
+          "menstruaciones",
+          "periodo"
+        ]
+      },
+      {
+        "id": "i8",
+        "cat": "sintomas",
+        "label": "Ganas de comer hielo",
+        "value": "Me ha dado por masticar hielo, a todas horas. No sé si tendrá que ver.",
+        "rule": "REVEAL_IF_SPECIFICALLY_ASKED",
+        "keys": [
+          "antojo",
+          "antojos",
+          "hielo",
+          "algo raro",
+          "costumbre nueva"
+        ]
+      },
+      {
+        "id": "i9",
+        "cat": "medicacion",
+        "label": "Medicación",
+        "value": "No tomo nada a diario. Algún ibuprofeno cuando me duele la espalda.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "medicación",
+          "medicamento",
+          "pastillas",
+          "tratamiento",
+          "toma algo"
+        ]
+      },
+      {
+        "id": "i10",
+        "cat": "social",
+        "label": "Convivencia",
+        "value": "Vivo con mi marido y mis dos hijos.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "vive",
+          "familia",
+          "hijos",
+          "casa"
+        ]
+      },
+      {
+        "id": "i11",
+        "cat": "sensible",
+        "label": "Lo que le preocupa",
+        "value": "Que me digan que tengo que dejar la panadería. Es de la familia.",
+        "rule": "REVEAL_IF_SPECIFICALLY_ASKED",
+        "keys": [
+          "preocupa",
+          "preocupe",
+          "miedo",
+          "inquieta"
+        ]
+      },
+      {
+        "id": "i12",
+        "cat": "pruebas",
+        "label": "Último análisis",
+        "value": "No me acuerdo de cuándo me hicieron el último.",
+        "rule": "NOT_KNOWN_BY_PATIENT",
+        "keys": [
+          "análisis",
+          "analítica",
+          "sangre"
+        ]
+      },
+      {
+        "id": "i13",
+        "cat": "diagnostico",
+        "label": "Diagnóstico",
+        "value": "Anemia por falta de hierro",
+        "rule": "HIDDEN",
+        "keys": []
+      }
+    ],
+    "patient": {
+      "name": "Rosa Climent",
+      "age": 46,
+      "sex": "mujer",
+      "occupation": "Panadera",
+      "familyContext": "Vive con su marido y dos hijos adolescentes.",
+      "personality": "Simpática y práctica; no le gusta quejarse.",
+      "communicationStyle": "Coloquial, con frases cortas.",
+      "concerns": "Tener que dejar la panadería familiar.",
+      "knowledgeLevel": "Medio.",
+      "constraints": "No propone diagnósticos ni da consejos."
+    },
+    "rubric": [
+      {
+        "objId": "obj1",
+        "insuf": "No pregunta desde cuándo",
+        "adec": "Pregunta el inicio y los momentos en que lo nota más",
+        "avanz": "Pregunta además qué ha dejado de hacer por el cansancio",
+        "noObs": false
+      },
+      {
+        "objId": "obj2",
+        "insuf": "Se queda en el sueño y el trabajo",
+        "adec": "Pregunta por cambios en las reglas",
+        "avanz": "Lo pregunta con tacto y averigua desde cuándo",
+        "noObs": false
+      }
+    ]
+  }
+}

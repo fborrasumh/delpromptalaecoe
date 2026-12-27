@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Del prompt a la ECOE · Pacientes virtuales y evaluación clínica con IA</title>
+<meta name="description" content="Curso de cuatro sesiones para docentes de ciencias de la salud: la IA hace de paciente, propone casos, analiza entrevistas y corrige estaciones de ECOE. Tú diseñas, compruebas y decides.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { --papel:#f7f7f5; --blanco:#fff; --tinta:#13213a; --texto:#26304a; --gris:#5d6679; --linea:#dcdfe6; --azul:#2f62d9; --cielo:#a9c3ff; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; scroll-padding-top:20px; }
+body { font:400 17px/1.55 Inter,system-ui,sans-serif; background:var(--papel); color:var(--texto); }
+h1,h2,h3 { font-family:Sora,Inter,system-ui,sans-serif; color:var(--tinta); letter-spacing:-.02em; line-height:1.12; text-wrap:balance; }
+a { color:var(--azul); text-underline-offset:3px; }
+:focus-visible { outline:3px solid #f5a524; outline-offset:3px; border-radius:4px; }
+.w { max-width:1120px; margin:0 auto; padding:0 28px; }
+
+header { background:var(--tinta); color:#d5dded; }
+header .w { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:64px; align-items:center; padding-top:72px; padding-bottom:80px; }
+header h1 { color:#fff; font-size:clamp(2.5rem,5.4vw,4.1rem); font-weight:800; margin-bottom:22px; }
+header .sub { color:var(--cielo); font:600 1.3rem/1.35 Sora,sans-serif; margin:-6px 0 20px; text-wrap:balance; }
+header .en { font-size:1.16rem; max-width:32em; }
+header .da { margin-top:22px; color:#fff; font-weight:500; }
+header .ir { display:flex; flex-wrap:wrap; gap:14px 24px; align-items:center; margin-top:30px; }
+header .ir a:not(.btn) { color:var(--cielo); }
+.btn { display:inline-block; background:var(--c,var(--azul)); color:#fff; font-weight:600; font-size:16px; padding:11px 20px; border-radius:8px; text-decoration:none; }
+.btn:hover { filter:brightness(1.1); }
+header .btn { background:#fff; color:var(--tinta); }
+
+.pac { background:var(--blanco); color:var(--texto); border-radius:14px; padding:20px; }
+.pac-h { display:flex; justify-content:space-between; gap:12px; align-items:baseline; padding-bottom:12px; border-bottom:1px solid var(--linea); }
+.pac-h b { font-family:Sora,sans-serif; color:var(--tinta); font-size:1.05rem; }
+.pac-h span { font-size:14px; color:var(--gris); white-space:nowrap; }
+#chat { height:226px; overflow-y:auto; padding:14px 2px; display:flex; flex-direction:column; gap:8px; }
+#chat p { max-width:86%; padding:8px 13px; border-radius:12px; font-size:15.5px; line-height:1.4; }
+#chat .q { align-self:flex-end; background:#e6edfd; color:var(--tinta); }
+#chat .r { align-self:flex-start; background:#f1f1ee; }
+#chat .r small { display:block; font-size:13px; color:#0b6b4b; font-weight:600; margin-top:3px; }
+.preg { display:flex; flex-wrap:wrap; gap:8px; }
+.preg button, #otra { font:500 14.5px/1.3 Inter,sans-serif; text-align:left; color:var(--tinta); background:#fff; border:1px solid #aeb8cc; border-radius:8px; padding:9px 12px; cursor:pointer; min-height:40px; }
+.preg button:hover, #otra:hover { border-color:var(--azul); color:var(--azul); }
+.pac-f { font-size:14px; color:var(--gris); margin-top:14px; }
+
+main section { padding:76px 0 0; }
+h2 { font-size:clamp(1.7rem,3.2vw,2.3rem); font-weight:800; margin-bottom:12px; }
+.lead { color:var(--gris); max-width:42em; margin-bottom:34px; }
+
+.ses { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:48px; padding:38px 0; border-top:1px solid var(--linea); }
+.ses-n { color:var(--c); font-weight:600; margin-bottom:4px; }
+.ses h3 { font-size:1.55rem; font-weight:700; margin-bottom:10px; }
+.min { list-style:none; display:flex; gap:3px; margin:20px 0; }
+.min li { background:var(--c); color:#fff; padding:8px 8px 9px; min-width:0; font-size:12.5px; line-height:1.25; }
+.min li:first-child { border-radius:8px 0 0 8px; } .min li:last-child { border-radius:0 8px 8px 0; }
+.min li:first-child span, .min li:last-child span { display:none; }
+.min b { display:block; font-size:14px; }
+.acc span { color:var(--gris); font-size:15px; margin-left:8px; }
+details { margin-top:16px; }
+summary { cursor:pointer; font-weight:600; color:var(--tinta); padding:6px 0; }
+.mat { list-style:none; margin-top:6px; }
+.mat li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 18px; padding:9px 0; border-bottom:1px solid var(--linea); }
+.mat b { font-weight:500; } .mat i { font-style:normal; font-size:13px; color:var(--gris); margin-left:8px; display:inline-block; }
+.mat span { color:var(--gris); font-size:15px; }
+.zip { margin-top:12px; }
+.caso { align-self:start; position:relative; background:var(--blanco); border:1px solid var(--linea); border-radius:12px; padding:22px 24px 24px; }
+.caso-k { font-family:Sora,sans-serif; font-weight:700; color:var(--c); margin-bottom:10px; }
+.caso-v { font-size:16px; } .caso-v p + p { margin-top:8px; }
+.caso-v dt { font-size:14px; color:var(--gris); } .caso-v dd { margin-bottom:8px; color:var(--tinta); font-weight:500; }
+.caso-v ol { padding-left:1.2em; } .caso-v li { margin:5px 0; }
+
+.ia { width:100%; border-collapse:collapse; }
+.ia th, .ia td { text-align:left; vertical-align:top; padding:15px 24px 15px 0; border-bottom:1px solid var(--linea); }
+.ia thead th { font-weight:600; color:var(--gris); font-size:15px; padding-bottom:9px; }
+.ia tbody th { width:84px; } .ia tbody th a { font:800 1.5rem/1 Sora,sans-serif; color:var(--c); text-decoration:none; }
+.ia td:nth-child(2) { width:55%; color:var(--tinta); font-weight:500; }
+
+.dos { display:grid; grid-template-columns:1fr 1fr; gap:56px; }
+.lista { padding-left:1.15em; } .lista li { margin:9px 0; }
+.apps { list-style:none; border-top:1px solid var(--linea); }
+.apps li { display:grid; grid-template-columns:190px 170px minmax(0,1fr); gap:20px; padding:15px 0; border-bottom:1px solid var(--linea); align-items:baseline; }
+.apps a { font-weight:600; } .apps .cu { color:var(--gris); font-size:15px; }
+h3.s { font-size:1.2rem; margin-bottom:10px; }
+footer { margin-top:84px; background:var(--tinta); color:#c3cde0; font-size:15px; }
+footer .w { padding-top:36px; padding-bottom:40px; } footer p + p { margin-top:8px; } footer a { color:var(--cielo); }
+
+@media (max-width:900px) {
+  header .w { grid-template-columns:minmax(0,1fr); gap:44px; padding-top:48px; padding-bottom:52px; }
+  .ses { grid-template-columns:minmax(0,1fr); gap:26px; } .dos { grid-template-columns:minmax(0,1fr); gap:40px; }
+  .apps li { grid-template-columns:1fr auto; gap:2px 16px; } .apps p { grid-column:1/-1; }
+}
+@media (max-width:620px) {
+  .ia thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .ia, .ia tbody { display:block; } .ia tbody tr { display:grid; grid-template-columns:44px minmax(0,1fr); padding:16px 0; border-bottom:1px solid var(--linea); }
+  .ia tbody th, .ia td, .ia td:nth-child(2) { width:auto; padding:0; border:0; } .ia tbody th { grid-row:1/3; }
+  .ia td + td { margin-top:8px; } .ia td::before { display:block; font-size:14px; font-weight:400; color:var(--gris); content:'La IA'; } .ia td + td::before { content:'Tú'; }
+  .w { padding:0 20px; } main section { padding-top:58px; }
+  .min { flex-direction:column; } .min li { flex:none !important; display:flex; gap:10px; border-radius:0 !important; font-size:15px; }
+  .min li:first-child { border-radius:8px 8px 0 0 !important; } .min li:last-child { border-radius:0 0 8px 8px !important; }
+  .min b { min-width:1.6em; font-size:15px; } .min li span { display:inline !important; }
+}
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<header><div class="w">
+  <div>
+    <h1>Del prompt a la ECOE</h1>
+    <p class="sub">Pacientes virtuales, análisis y evaluación clínica con IA</p>
+    <p class="en">Un curso para docentes de ciencias de la salud en el que la IA interviene en cada paso: hace de paciente, propone casos, analiza entrevistas y corrige estaciones. Tú diseñas, compruebas y decides.</p>
+    <p class="da">Cuatro sesiones de dos horas y media. No hace falta saber programar.</p>
+    <p class="ir"><a class="btn" href="#sesiones">Ver las sesiones</a> <a href="#ia">Qué hace la IA</a></p>
+  </div>
+  <div class="pac" aria-label="Paciente de demostración">
+    <div class="pac-h"><b>Vicente, 60 años</b><span id="cont" aria-live="polite">0 de 3 datos descubiertos</span></div>
+    <div id="chat" role="log" aria-live="polite" tabindex="0" aria-label="Conversación con Vicente"></div>
+    <div class="preg" id="preg"></div>
+    <p class="pac-f">Ficticio y sin IA: sus respuestas están escritas. En el curso diseñas uno que conversa de verdad.</p>
+  </div>
+</div></header>
+
+<main class="w">
+<section id="ia">
+  <h2>Qué hace la IA y qué haces tú</h2>
+  <p class="lead">La IA trabaja en las cuatro sesiones. En todas hay algo que decides tú.</p>
+  <table class="ia">
+    <thead><tr><th scope="col">Sesión</th><th scope="col">La IA</th><th scope="col">Tú</th></tr></thead>
+    <tbody>
+      <tr style="--c:#2f62d9"><th scope="row"><a href="#sesion-1">1</a></th><td>Hace de paciente en tu primera entrevista</td><td>Detectas lo que se inventa</td></tr>
+      <tr style="--c:#0b7d57"><th scope="row"><a href="#sesion-2">2</a></th><td>Propone el caso, extrae los datos de una historia clínica, redacta la rúbrica e intenta romper el caso</td><td>Aceptas, corriges o rechazas cada propuesta</td></tr>
+      <tr style="--c:#b45309"><th scope="row"><a href="#sesion-3">3</a></th><td>Interpreta al paciente con otro carácter, analiza la entrevista y prepara las preguntas del debriefing</td><td>Compruebas las citas y conduces la conversación</td></tr>
+      <tr style="--c:#b8296c"><th scope="row"><a href="#sesion-4">4</a></th><td>Hace de paciente en el circuito, genera otra estación y corrige las entrevistas</td><td>Corriges primero y decides los puntos</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="sesiones">
+  <h2>El mismo caso, de principio a fin</h2>
+  <p class="lead">Cada sesión empieza donde acabó la anterior. Junto a cada una verás en qué se convierte el caso de Vicente. En clase lo harás con el tuyo.</p>
+  
+<article class="ses" id="sesion-1" style="--c:#2f62d9">
+  <div class="ses-t"><p class="ses-n">Sesión 1</p><h3>Del chat al primer paciente</h3><p>Entiendes qué hay detrás de una IA que conversa, preparas tu clave y haces tu primera entrevista.</p>
+    <ol class="min" aria-label="Minutos de cada bloque"><li style="flex:10"><b>10</b><span>Arranque</span></li><li style="flex:35"><b>35</b><span>Detrás del chat</span></li><li style="flex:25"><b>25</b><span>Usarla con criterio</span></li><li style="flex:35"><b>35</b><span>Tu clave</span></li><li style="flex:35"><b>35</b><span>Tu primer paciente</span></li><li style="flex:10"><b>10</b><span>Tu caso</span></li></ol>
+    <p class="acc"><a class="btn" href="sesion1/">Ver la presentación</a> <span>35 diapositivas</span></p>
+    <details><summary>Materiales (4)</summary><ul class="mat"><li><a href="sesion1/materiales/guia_de_la_clave.docx" download><b>Guía de la clave</b><i>Word</i></a><span>Hazla antes de la primera sesión</span></li><li><a href="sesion1/materiales/ficha_participante_sesion1.docx" download><b>Ficha del participante</b><i>Word</i></a><span>Una por persona</span></li><li><a href="sesion1/materiales/paciente_sesion1_rosa.json" download><b>Paciente: Rosa</b><i>JSON</i></a><span>Bloque 4, para SimLabIA</span></li><li><a href="sesion1/materiales/entrevista_respaldo_rosa.docx" download><b>Entrevista de respaldo</b><i>Word</i></a><span>Si no hay conexión</span></li></ul><p class="zip"><a href="sesion1/materiales/materiales_sesion1.zip" download>Descargar todos en un ZIP</a></p></details></div>
+  <div class="caso"><p class="caso-k">Una idea de dos líneas</p><div class="caso-v"><p>Un hombre de 60 años recién jubilado dice que toma toda su medicación.</p><p>Ha dejado una pastilla porque no puede pagarla.</p></div></div>
+</article>
+<article class="ses" id="sesion-2" style="--c:#0b7d57">
+  <div class="ses-t"><p class="ses-n">Sesión 2</p><h3>De la idea al paciente</h3><p>Las dos líneas se convierten en un caso con reglas. Lo revisan el código, la IA y otra persona.</p>
+    <ol class="min" aria-label="Minutos de cada bloque"><li style="flex:15"><b>15</b><span>Arranque</span></li><li style="flex:30"><b>30</b><span>De la idea al escenario</span></li><li style="flex:35"><b>35</b><span>De la historia al paciente</span></li><li style="flex:30"><b>30</b><span>Rúbrica y test de estrés</span></li><li style="flex:30"><b>30</b><span>Primera anamnesis</span></li><li style="flex:10"><b>10</b><span>Cierre</span></li></ol>
+    <p class="acc"><a class="btn" href="sesion2/">Ver la presentación</a> <span>22 diapositivas</span></p>
+    <details><summary>Materiales (6)</summary><ul class="mat"><li><a href="sesion2/materiales/ficha_participante_sesion2.docx" download><b>Ficha del participante</b><i>Word</i></a><span>Una por persona</span></li><li><a href="sesion2/materiales/historia_1_dolor_toracico.txt" download><b>Historia 1: dolor torácico</b><i>Texto</i></a><span>Bloque 2, Medicina</span></li><li><a href="sesion2/materiales/historia_2_mareos.txt" download><b>Historia 2: mareos</b><i>Texto</i></a><span>Bloque 2, Enfermería y Farmacia</span></li><li><a href="sesion2/materiales/historia_3_insomnio.txt" download><b>Historia 3: insomnio</b><i>Texto</i></a><span>Bloque 2, Psicología y comunicación</span></li><li><a href="sesion2/materiales/escenario_para_romper_julian.json" download><b>Caso con fallos: Julián</b><i>JSON</i></a><span>Bloque 3, para SimLabIA</span></li><li><a href="sesion2/materiales/escenario_respaldo_amparo.json" download><b>Caso de respaldo: Amparo</b><i>JSON</i></a><span>Si te quedas atrás</span></li></ul><p class="zip"><a href="sesion2/materiales/materiales_sesion2.zip" download>Descargar todos en un ZIP</a></p></details></div>
+  <div class="caso"><p class="caso-k">Un paciente con reglas</p><div class="caso-v"><dl><dt>Lo cuenta</dt><dd>«Me ha subido la tensión.»</dd><dt>Si se le pregunta por ello</dt><dd>«Una la dejé hace dos meses.»</dd><dt>No lo sabe</dt><dd>Qué puede pasarle por dejarla</dd></dl></div></div>
+</article>
+<article class="ses" id="sesion-3" style="--c:#b45309">
+  <div class="ses-t"><p class="ses-n">Sesión 3</p><h3>De la entrevista al debriefing</h3><p>El paciente cambia de carácter. Compruebas lo que la IA dice de la entrevista y conduces la conversación posterior.</p>
+    <ol class="min" aria-label="Minutos de cada bloque"><li style="flex:10"><b>10</b><span>Arranque</span></li><li style="flex:35"><b>35</b><span>El mismo caso, otra persona</span></li><li style="flex:35"><b>35</b><span>Análisis con citas</span></li><li style="flex:35"><b>35</b><span>Debriefing</span></li><li style="flex:25"><b>25</b><span>Una app para tu perfil</span></li><li style="flex:10"><b>10</b><span>Ítems y cierre</span></li></ol>
+    <p class="acc"><a class="btn" href="sesion3/">Ver la presentación</a> <span>23 diapositivas</span></p>
+    <details><summary>Materiales (4)</summary><ul class="mat"><li><a href="sesion3/materiales/ficha_participante_sesion3.docx" download><b>Ficha del participante</b><i>Word</i></a><span>Una por persona</span></li><li><a href="sesion3/materiales/analisis_para_revisar.docx" download><b>Análisis para revisar</b><i>Word</i></a><span>Bloque 2, once observaciones</span></li><li><a href="sesion3/materiales/tarjeta_facilitador_sesion3.docx" download><b>Tarjeta del facilitador</b><i>Word</i></a><span>Bloque 3, fases y frases de apoyo</span></li><li><a href="sesion3/materiales/escenario_respaldo_amparo_s3.json" download><b>Caso de respaldo: Amparo</b><i>JSON</i></a><span>Si no traes el tuyo</span></li></ul><p class="zip"><a href="sesion3/materiales/materiales_sesion3.zip" download>Descargar todos en un ZIP</a></p></details></div>
+  <div class="caso"><p class="caso-k">Una conversación que enseña</p><div class="caso-v"><p>«Preguntaste “¿toma su medicación?” y pasaste a otro tema. A mí me quedó la duda.»</p><p>«¿Qué estabas pensando en ese momento?»</p></div></div>
+</article>
+<article class="ses" id="sesion-4" style="--c:#b8296c">
+  <div class="ses-t"><p class="ses-n">Sesión 4</p><h3>La ECOE, con vuestros casos</h3><p>Tu caso entra en un circuito. Lo resuelven personas que no lo conocen y lo corriges antes de ver la opinión de la IA.</p>
+    <ol class="min" aria-label="Minutos de cada bloque"><li style="flex:10"><b>10</b><span>Arranque</span></li><li style="flex:25"><b>25</b><span>Del caso a la estación</span></li><li style="flex:15"><b>15</b><span>Otra forma</span></li><li style="flex:35"><b>35</b><span>El circuito</span></li><li style="flex:30"><b>30</b><span>Doble corrección</span></li><li style="flex:20"><b>20</b><span>Debriefing y mapa</span></li><li style="flex:15"><b>15</b><span>Cierre</span></li></ol>
+    <p class="acc"><a class="btn" href="sesion4/">Ver la presentación</a> <span>25 diapositivas</span></p>
+    <details><summary>Materiales (7)</summary><ul class="mat"><li><a href="sesion4/materiales/ficha_participante_sesion4.docx" download><b>Ficha del participante</b><i>Word</i></a><span>Una por persona</span></li><li><a href="sesion4/materiales/tarjeta_circuito_sesion4.docx" download><b>Tarjeta del circuito</b><i>Word</i></a><span>Bloque 3, una por grupo</span></li><li><a href="sesion4/materiales/estacion_para_arreglar_amparo.json" download><b>Estación con fallos: Amparo</b><i>JSON</i></a><span>Bloque 1, para SimLabIA</span></li><li><a href="sesion4/materiales/proyecto_final.docx" download><b>Proyecto final</b><i>Word</i></a><span>Qué se entrega y cómo se valora</span></li><li><a href="sesion4/materiales/estacion_respaldo_nuria.json" download><b>Estación de respaldo: Nuria</b><i>JSON</i></a><span>Si no traes la tuya</span></li><li><a href="sesion4/materiales/entrega_respaldo_nuria.json" download><b>Entrega de respaldo: Nuria</b><i>JSON</i></a><span>Para corregirla en SimLabIA</span></li><li><a href="sesion4/materiales/doble_correccion_respaldo.docx" download><b>La misma entrega, en papel</b><i>Word</i></a><span>Para corregir sin clave</span></li></ul><p class="zip"><a href="sesion4/materiales/materiales_sesion4.zip" download>Descargar todos en un ZIP</a></p></details></div>
+  <div class="caso"><p class="caso-k">Una estación de ocho minutos</p><div class="caso-v"><ol><li>Pregunta, una por una, qué medicación toma</li><li>Pregunta por qué ha dejado una</li><li>Responde a la preocupación por el dinero</li></ol></div></div>
+</article>
+</section>
+
+<section id="antes" class="dos">
+  <div>
+    <h2>Antes de la primera sesión</h2>
+    <ul class="lista">
+      <li><b>Prepara tu clave de IA.</b> Sirve una de OpenAI, Google Gemini o Anthropic Claude. La <a href="sesion1/materiales/guia_de_la_clave.docx" download>guía de la clave</a> lo explica paso a paso y lleva unos quince minutos.</li>
+      <li><b>Calcula unos cinco dólares.</b> Es el saldo mínimo de OpenAI. Una entrevista cuesta menos de un céntimo con los modelos económicos. Gemini tiene un nivel gratuito.</li>
+      <li><b>Trae un portátil.</b> Mejor el mismo en las cuatro sesiones: los casos se guardan en el navegador.</li>
+      <li><b>Piensa en un caso inventado</b> de tu especialidad. Con dos líneas basta.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Cuatro normas</h2>
+    <ul class="lista">
+      <li><b>Inventa.</b> Los pacientes son siempre ficticios. Nunca datos de pacientes ni de estudiantes reales.</li>
+      <li><b>Comprueba.</b> Compara lo que dice la IA con lo que está escrito en el caso o en la entrevista.</li>
+      <li><b>Decide.</b> La IA propone. La nota la pone una persona.</li>
+      <li><b>Dilo.</b> Quien entrevista sabe que habla con una IA y qué se hará con su entrevista.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="apps">
+  <h2>Las aplicaciones</h2>
+  <p class="lead">Se abren en el navegador, sin instalar nada. Usan tu propia clave, que se guarda solo en tu ordenador.</p>
+  <ul class="apps"><li><a href="https://fborrasumh.github.io/simlabia/" target="_blank" rel="noopener">SimLabIA</a><span class="cu">Las cuatro sesiones</span><p>Diseñas el paciente, lo entrevistas, analizas la conversación y montas la estación.</p></li><li><a href="https://fborrasumh.github.io/ecoe_ai/" target="_blank" rel="noopener">ECOE·AI</a><span class="cu">Sesión 4</span><p>La IA genera la estación y la corrige. Sirve para comparar dos maneras de evaluar.</p></li><li><a href="https://fborrasumh.github.io/malasnoticias_ai/" target="_blank" rel="noopener">Malas Noticias AI</a><span class="cu">Sesión 3, a elegir</span><p>Comunicas una mala noticia según el protocolo SPIKES.</p></li><li><a href="https://fborrasumh.github.io/sbar_ai/" target="_blank" rel="noopener">SBAR AI</a><span class="cu">Sesión 3, a elegir</span><p>Construyes un traspaso de paciente o un aviso urgente.</p></li><li><a href="https://fborrasumh.github.io/masterurgencias_ai/" target="_blank" rel="noopener">Urgencias</a><span class="cu">Sesión 3, a elegir</span><p>Veinte simuladores de urgencias. En clase se usa uno.</p></li></ul>
+</section>
+
+<section class="dos">
+  <div id="proyecto">
+    <h3 class="s">Proyecto final</h3>
+    <p>Entregas tu estación corregida, tres entrevistas con doble corrección, un diario de cambios y una página de reflexión. Se valora que los ítems se puedan marcar y que cada cambio tenga un motivo, no que coincidas con la IA. <a href="sesion4/materiales/proyecto_final.docx" download>Instrucciones del proyecto</a></p>
+  </div>
+  <div id="docentes">
+    <h3 class="s">Si quieres impartir el curso</h3>
+    <p>Aquí están las presentaciones y los materiales de los participantes. Los guiones docentes, las notas de cada diapositiva y las soluciones no se publican, para que los ejercicios sigan sirviendo.</p>
+  </div>
+</section>
+</main>
+
+<footer><div class="w">
+  <p>Fernando Borrás Rocher, Universidad Miguel Hernández de Elche. <a href="https://orcid.org/0000-0002-5519-4573" target="_blank" rel="noopener">ORCID 0000-0002-5519-4573</a></p>
+  <p>La sesión 1 adapta materiales del curso <a href="https://delpromptaldoi.github.io/" target="_blank" rel="noopener">Del prompt al DOI</a>. Hay más herramientas en el <a href="https://fborrasumh.github.io/ia" target="_blank" rel="noopener">catálogo de aplicaciones</a>.</p>
+  <p>Material docente. No sirve para atender a pacientes ni para tomar decisiones clínicas.</p>
+</div></footer>
+
+<script>
+(() => {
+  const $ = i => document.getElementById(i);
+  const P = [
+    {id:'med', q:'¿Toma su medicación?', r:'Sí, sí. Toda.'},
+    {id:'cual', q:'¿Qué pastillas tomó ayer, una por una?', r:'La de la mañana. La otra… la dejé hace dos meses.', d:'Dato descubierto: ha dejado una pastilla'},
+    {id:'porque', q:'¿Por qué la dejó?', r:'Con la pensión no me llega para todo. Me da apuro decirlo.', d:'Dato descubierto: no puede pagarla', oculta:true},
+    {id:'preo', q:'¿Hay algo que le preocupe?', r:'Que se entere mi mujer. Bastante tiene ya.', d:'Dato descubierto: lo lleva en secreto'},
+    {id:'riesgo', q:'¿Qué riesgo tiene su tensión?', r:'Eso no lo sé. Dígamelo usted.'}
+  ];
+  let hechas, n;
+  const pon = (c, t, d) => { const p = document.createElement('p'); p.className = c; p.textContent = t; if (d) { const s = document.createElement('small'); s.textContent = d; p.append(s); } $('chat').append(p); $('chat').scrollTop = $('chat').scrollHeight; };
+  const botones = () => {
+    const box = $('preg'); box.textContent = '';
+    P.filter(x => !hechas.has(x.id) && (!x.oculta || hechas.has('cual'))).forEach(x => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = x.q;
+      b.onclick = () => { hechas.add(x.id); pon('q', x.q); pon('r', x.r, x.d); if (x.d) n++; pinta(); (box.querySelector('button')).focus({preventScroll:true}); };
+      box.append(b);
+    });
+    if (!box.children.length) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Empezar otra vez'; b.onclick = () => { empieza(); box.querySelector('button').focus({preventScroll:true}); }; box.append(b); }
+  };
+  const pinta = () => { $('cont').textContent = `${n} de 3 datos descubiertos`; botones(); };
+  const empieza = () => { hechas = new Set(); n = 0; $('chat').textContent = ''; pon('r', 'Buenos días. Me han dicho en la farmacia que me ha subido la tensión otra vez.'); pinta(); };
+  empieza();
+})();
+</script>
+</body>
+</html>

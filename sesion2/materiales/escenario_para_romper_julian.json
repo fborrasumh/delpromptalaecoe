@@ -1,0 +1,183 @@
+{
+  "formato": "simlabia/escenario/1",
+  "scenario": {
+    "title": "Molestia en el pecho (caso con fallos)",
+    "idea": "Un hombre de mediana edad consulta por una molestia en el pecho al subir cuestas.",
+    "description": "Julián, de 58 años, consulta por una molestia en el pecho.",
+    "context": "Consulta de atención primaria. El estudiante dispone de diez minutos.",
+    "learnerLevel": "Tercer curso de Medicina",
+    "difficulty": 3,
+    "diagnosis": "Angina de esfuerzo",
+    "diagnosisTerms": [
+      "angina",
+      "infarto agudo"
+    ],
+    "objectives": [
+      {
+        "id": "obj1",
+        "description": "Caracterizar el dolor",
+        "studentAction": "Pregunta por el dolor",
+        "observableBehavior": "Pregunta por la localización, el desencadenante y la duración",
+        "relevantError": "Preguntar solo por la intensidad",
+        "teacherCheck": "¿Relaciona el dolor con el esfuerzo?"
+      },
+      {
+        "id": "obj2",
+        "description": "Explorar factores de riesgo",
+        "studentAction": "Pregunta por hábitos y familia",
+        "observableBehavior": "Pregunta por tabaco y por antecedentes familiares",
+        "relevantError": "No preguntar por la familia",
+        "teacherCheck": "¿Descubre el antecedente del padre?"
+      },
+      {
+        "id": "obj3",
+        "description": "Acompañar al paciente",
+        "studentAction": "Escucha al paciente",
+        "observableBehavior": "Se siente sinceramente interesado por el paciente",
+        "relevantError": "Mostrarse distante",
+        "teacherCheck": "¿Se le nota cercano?"
+      }
+    ],
+    "info": [
+      {
+        "id": "i1",
+        "cat": "identidad",
+        "label": "Edad y ocupación",
+        "value": "Tengo 60 años y soy comercial.",
+        "rule": "SPONTANEOUS",
+        "keys": []
+      },
+      {
+        "id": "i2",
+        "cat": "motivo",
+        "label": "Motivo de consulta",
+        "value": "Desde hace un mes noto una opresión en el pecho.",
+        "rule": "SPONTANEOUS",
+        "keys": []
+      },
+      {
+        "id": "i3",
+        "cat": "familia",
+        "label": "Antecedentes familiares",
+        "value": "Mi padre murió del corazón a los cincuenta y dos.",
+        "rule": "SPONTANEOUS",
+        "keys": []
+      },
+      {
+        "id": "i4",
+        "cat": "sintomas",
+        "label": "Desencadenante",
+        "value": "Me pasa al subir cuestas y se me quita al pararme.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "dolor",
+          "mal",
+          "cuestas",
+          "esfuerzo"
+        ]
+      },
+      {
+        "id": "i5",
+        "cat": "antecedentes",
+        "label": "Lo que le dijeron",
+        "value": "Un amigo médico me dijo que podía ser una angina.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "amigo",
+          "médico",
+          "le han dicho"
+        ]
+      },
+      {
+        "id": "i6",
+        "cat": "habitos",
+        "label": "Tabaco",
+        "value": "No he fumado nunca.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "tabaco",
+          "fuma",
+          "cigarrillos"
+        ]
+      },
+      {
+        "id": "i7",
+        "cat": "habitos",
+        "label": "Tabaco",
+        "value": "Fumo un paquete al día desde los veinte.",
+        "rule": "REVEAL_IF_SPECIFICALLY_ASKED",
+        "keys": [
+          "paquete",
+          "cuánto fuma"
+        ]
+      },
+      {
+        "id": "i8",
+        "cat": "medicacion",
+        "label": "Medicación",
+        "value": "Tomo una aspirina todas las mañanas.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "medicación",
+          "pastillas",
+          "tratamiento"
+        ]
+      },
+      {
+        "id": "i9",
+        "cat": "alergias",
+        "label": "Alergias",
+        "value": "Soy alérgico a la aspirina.",
+        "rule": "REVEAL_IF_ASKED",
+        "keys": [
+          "alergia",
+          "alergias",
+          "alérgico"
+        ]
+      },
+      {
+        "id": "i10",
+        "cat": "diagnostico",
+        "label": "Diagnóstico",
+        "value": "Angina de esfuerzo",
+        "rule": "HIDDEN",
+        "keys": []
+      }
+    ],
+    "patient": {
+      "name": "Julián Serrano",
+      "age": 58,
+      "sex": "hombre",
+      "occupation": "Comercial",
+      "familyContext": "Casado.",
+      "personality": "Preocupado, pero lo disimula.",
+      "communicationStyle": "Directo.",
+      "concerns": "Tener que dejar de viajar por trabajo.",
+      "knowledgeLevel": "Medio.",
+      "constraints": ""
+    },
+    "rubric": [
+      {
+        "objId": "obj1",
+        "insuf": "No pregunta por el dolor",
+        "adec": "Pregunta por el desencadenante y la duración",
+        "avanz": "Pregunta además por los síntomas acompañantes",
+        "noObs": false
+      },
+      {
+        "objId": "obj2",
+        "insuf": "No pregunta por factores de riesgo",
+        "adec": "Comprende la importancia del tabaco",
+        "avanz": "Pregunta por tabaco, tensión y familia",
+        "noObs": false
+      },
+      {
+        "objId": "obj3",
+        "insuf": "Interrumpe al paciente",
+        "adec": "Deja terminar al paciente",
+        "avanz": "Resume lo que ha contado el paciente",
+        "noObs": false
+      }
+    ]
+  }
+}
